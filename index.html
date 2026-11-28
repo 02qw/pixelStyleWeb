@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>茶方志 — 一盏茶方，自此流转</title>
+  <meta name="description" content="茶方志：创作、收藏、分享、复刻、再创作，固定视口 HD-2D 像素茶室、实时 WebGL 光影与宋版木刻手卷。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%2316100d'/%3E%3Crect x='6' y='2' width='1' height='2' fill='%23efe0c2'/%3E%3Crect x='9' y='1' width='1' height='3' fill='%23d49b46'/%3E%3Crect x='3' y='6' width='10' height='2' fill='%23539476'/%3E%3Crect x='2' y='8' width='11' height='5' fill='%23b5462b'/%3E%3Crect x='3' y='9' width='8' height='3' fill='%23d96b43'/%3E%3Crect x='13' y='8' width='2' height='1' fill='%23b5462b'/%3E%3Crect x='14' y='9' width='1' height='2' fill='%23b5462b'/%3E%3Crect x='13' y='11' width='2' height='1' fill='%23b5462b'/%3E%3Crect x='4' y='13' width='7' height='2' fill='%235e2317'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="archival-shell">
+    <main id="game-world" class="stage-viewport" aria-live="polite">
+      <!-- Real-Time WebGL GLSL Atmospheric Volumetric Lighting, God-Rays, Firelight & Firefly Shader -->
+      <canvas id="webgl-atmosphere" class="webgl-atmosphere" aria-hidden="true"></canvas>
+      <canvas id="scene-transition-canvas" class="transition-canvas" width="80" height="45" aria-hidden="true"></canvas>
+
+      <!-- =========================================================
+           FRAME 00: 序 · 暮色茶亭
+           Seedream 5.5 Twilight Balcony + Calico Cat on Railing + 3D Depth Parallax + WebGL Lantern/Fireflies
+      ========================================================== -->
+      <section id="stage-00" class="game-frame frame-00 is-active" data-stage-index="0" aria-hidden="false">
+        <div class="frame-bg parallax-bg">
+          <img src="assets/sd-hero-v14.jpg" alt="暮色山谷像素茶楼露台与栏杆上的三花茶猫" class="bg-art bg-hero" />
+          <canvas id="canvas-fx-00" class="bg-fx" width="480" height="270"></canvas>
+        </div>
+
+        <div class="hero-stage">
+          <div class="hero-vertical-lockup parallax-fg">
+            <div class="hero-left-col">
+              <p class="hero-v-poem v-text">
+                像素茶方<i class="v-middot" aria-hidden="true"></i>留存复刻与续写
+              </p>
+              <img src="assets/chop-chafang.png" alt="茶方之印" class="hero-v-chop" width="30" height="30" />
+            </div>
+            <h1 class="hero-v-title" aria-label="茶方志">
+              <img src="assets/logo-vertical-v11.png" alt="茶方志" class="hero-vlogo-img" width="88" height="235" />
+            </h1>
+          </div>
+
+          <button type="button" class="balustrade-ink-cta js-goto-stage" data-target-stage="1">
+            <i class="cta-vermilion-dot" aria-hidden="true"></i>
+            <span class="balustrade-ink-label">开炉试茶</span>
+            <i class="cta-vermilion-dot" aria-hidden="true"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           FRAME 01: 壹 · 择茶调方
+           Seedream 5.5 Candlelit Alchemist Desk + Peeking Ginger Kitten +
+           3D Perspective Tilting Song Codex + ALL 4 Bespoke Woodblock Tea Plates!
+      ========================================================== -->
+      <section id="stage-01" class="game-frame frame-01" data-stage-index="1" aria-hidden="true">
+        <div class="frame-bg parallax-bg">
+          <img src="assets/sd-desk-v14.jpg" alt="烛光宋式茶案、焚香炉、金桂瓶与探头橘猫" class="bg-art" />
+          <canvas id="canvas-fx-01" class="bg-fx" width="480" height="270"></canvas>
+        </div>
+
+        <div class="desk-stage">
+          <div class="song-book-spread tilt-3d-book">
+            <div class="paper-lantern-wash" aria-hidden="true"></div>
+            <div class="book-specular-glare" aria-hidden="true"></div>
+
+            <div class="book-stitch-edge stitch-left" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="book-stitch-edge stitch-right" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+
+            <!-- LEFT FOLIO PAGE -->
+            <div class="folio-page folio-left">
+              <div class="wusilan-box left-page-inner">
+                <div class="folio-vertical-margin" aria-hidden="true">
+                  <span class="v-ch v-text">卷壹<i class="v-middot"></i>择茶调方</span>
+                  <span id="craft-code-v" class="v-serial v-text">丙午年第〇四八二号</span>
+                </div>
+
+                <div class="folio-plate-col">
+                  <div class="woodblock-specimen-area">
+                    <img id="craft-wb-img" src="assets/wb-matcha-px-v11.png" alt="宋版茶器木刻图" class="woodblock-px-img" />
+
+                    <div class="plate-v-header">
+                      <span id="craft-plate-note" class="plate-v-caption v-text">黑乐茶碗<i class="v-middot"></i>竹茶筅图</span>
+                      <h2 id="craft-name" class="folio-v-tea-title v-text">桂花蜜<i class="v-middot"></i>宇治抹茶</h2>
+                      <span class="folio-v-kicker v-text">宋版茶录<i class="v-middot"></i>拟方成谱</span>
+                    </div>
+                  </div>
+
+                  <div class="folio-marginalia">
+                    <p id="craft-formula-prose" class="formula-prose">
+                      宇治抹茶四克，佐以秋日金桂蜜，八十二度清泡闷泡六十息，沫细如雪，鲜爽清甘。
+                    </p>
+                    <p id="craft-tasting-comment" class="tasting-marginalia">
+                      〔茶评〕鲜海苔骨 · 秋金甜韵 · 八十二度 · 六十息
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SONG WOODBLOCK CENTER GUTTER (版心 · 双线黑鱼尾) -->
+            <div class="folio-gutter" aria-hidden="true">
+              <span class="gutter-rule"></span>
+              <svg class="banxin-fishtail-svg" viewBox="0 0 28 20" width="22" height="16" shape-rendering="crispEdges">
+                <line x1="2" y1="2" x2="26" y2="2" stroke="#2d1f16" stroke-width="1.5" />
+                <path d="M2,5 H26 V15 L14,9 L2,15 Z" fill="#2d1f16" />
+                <line x1="2" y1="18" x2="26" y2="18" stroke="#5e4633" stroke-width="1" />
+              </svg>
+              <span class="banxin-title v-text">茶方志卷壹</span>
+              <svg class="banxin-fishtail-svg fishtail-flip" viewBox="0 0 28 20" width="22" height="16" shape-rendering="crispEdges">
+                <line x1="2" y1="2" x2="26" y2="2" stroke="#2d1f16" stroke-width="1.5" />
+                <path d="M2,5 H26 V15 L14,9 L2,15 Z" fill="#2d1f16" />
+                <line x1="2" y1="18" x2="26" y2="18" stroke="#5e4633" stroke-width="1" />
+              </svg>
+              <span class="gutter-rule"></span>
+            </div>
+
+            <!-- RIGHT FOLIO PAGE -->
+            <div class="folio-page folio-right">
+              <div class="wusilan-box right-page-inner">
+                <div class="wusilan-vertical-matrix">
+                  <div class="wcol">
+                    <span class="wcol-head v-text">闷泡</span>
+                    <div id="time-tallies" class="wcol-options" role="radiogroup" aria-label="选择闷泡时长"></div>
+                  </div>
+                  <div class="wcol">
+                    <span class="wcol-head v-text">水温</span>
+                    <div id="temp-tallies" class="wcol-options" role="radiogroup" aria-label="选择水温"></div>
+                  </div>
+                  <div class="wcol">
+                    <span class="wcol-head v-text">风物</span>
+                    <div id="craft-infusions" class="wcol-options" role="radiogroup" aria-label="选择风物配料"></div>
+                  </div>
+                  <div class="wcol">
+                    <span class="wcol-head v-text">茶底</span>
+                    <div id="craft-bases" class="wcol-options" role="radiogroup" aria-label="选择茶底"></div>
+                  </div>
+                </div>
+
+                <div class="folio-seal-footer">
+                  <button type="button" class="folio-next-cue js-goto-stage" data-target-stage="3">
+                    <span>次卷 · 传香茶笺</span>
+                    <i class="cue-arrow" aria-hidden="true">›</i>
+                  </button>
+                  <button id="btn-save-craft" type="button" class="px-stone-seal-btn" title="落印收入百宝茶匣">
+                    <img src="assets/seal-save.png" alt="落印入匣" width="52" height="52" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           FRAME 02: 贰 · 百宝茶匣
+           Seedream 5.5 Magical Apothecary + Calico Cat Climbing Ladder +
+           Candlelit Alcove Hanging Scroll (3D Sway) + Diegetic Silk Tag
+      ========================================================== -->
+      <section id="stage-02" class="game-frame frame-02" data-stage-index="2" aria-hidden="true">
+        <div class="frame-bg parallax-bg">
+          <img src="assets/sd-apoth-v14.jpg" alt="烛光百宝茶匣木阁与攀梯探瓶的三花猫" class="bg-art bg-collect" />
+          <canvas id="canvas-fx-02" class="bg-fx" width="480" height="270"></canvas>
+        </div>
+
+        <div id="shelf-hotspots" class="shelf-hotspots-layer" aria-label="直点木阁茶器"></div>
+
+        <!-- Candlelit Hanging Apothecary Scroll Aligned Directly Over the Real Right Alcove Above Both Candles -->
+        <aside class="px-apothecary-scroll-mount tilt-3d-scroll">
+          <img src="assets/apothecary-scroll-v13.png" alt="" class="px-apoth-bg-sprite" width="222" height="456" aria-hidden="true" />
+
+          <div class="px-apoth-content">
+            <div class="apoth-v-action-col">
+              <span id="inv-index-indicator" class="apoth-v-count v-text">一之八</span>
+              <button id="btn-toggle-bookmark" type="button" class="apoth-v-bookmark v-text">已系朱带</button>
+              <button id="btn-load-to-brew" type="button" class="apoth-v-brew-seal v-text">启炉候汤</button>
+            </div>
+
+            <p id="insp-desc" class="apoth-v-prose v-text">炭焙单丛佐金桂，四度慢萃八时，清冽如晚风。</p>
+            <span id="insp-meta" class="apoth-v-prov v-text">桂花琥珀瓶<i class="v-middot"></i>山野像素</span>
+
+            <h2 id="insp-name" class="apoth-v-name v-text">暮雪桂花冷萃</h2>
+            <span class="apoth-v-ch v-text">卷贰<i class="v-middot"></i>百宝茶匣</span>
+          </div>
+
+          <button id="btn-inv-prev" type="button" class="roller-cap-btn roller-cap-left" title="上一盏" aria-label="上一盏">‹</button>
+          <button id="btn-inv-next" type="button" class="roller-cap-btn roller-cap-right" title="下一盏" aria-label="下一盏">›</button>
+        </aside>
+      </section>
+
+      <!-- =========================================================
+           FRAME 03: 叁 · 传香茶笺
+           Seedream 5.5 Kongming Sky-Lantern Lattice Window +
+           3D Collectible Iridescent Gold-Leaf (洒金) Tea Slip + Archaic Seal Cipher
+      ========================================================== -->
+      <section id="stage-03" class="game-frame frame-03" data-stage-index="3" aria-hidden="true">
+        <div class="frame-bg parallax-bg">
+          <img src="assets/sd-share-v14.jpg" alt="夜窗孔明灯河谷与暖灯桂花茶案" class="bg-art" />
+          <canvas id="canvas-fx-03" class="bg-fx" width="480" height="270"></canvas>
+        </div>
+
+        <div class="vertical-slip-stage">
+          <div class="slip-desk-ensemble tilt-3d-card">
+            <!-- Left: Physical Stacked Paper Stock Sheets Peeking Out from Under the Slip -->
+            <div class="stacked-paper-underlay" role="radiogroup" aria-label="择纸">
+              <button type="button" class="paper-sheet-edge sheet-parchment active" data-theme="parchment" title="洒金宣纸">
+                <span class="v-text">洒金</span>
+              </button>
+              <button type="button" class="paper-sheet-edge sheet-celadon" data-theme="celadon" title="青瓷笺">
+                <span class="v-text">青笺</span>
+              </button>
+              <button type="button" class="paper-sheet-edge sheet-lacquer" data-theme="lacquer" title="朱漆笺">
+                <span class="v-text">朱笺</span>
+              </button>
+            </div>
+
+            <!-- 3D Interactive Gold-Leaf Foil (洒金宣纸) Vertical 乌丝栏 Tea Slip -->
+            <article id="tea-ticket-card" class="vertical-wusilan-slip theme-parchment">
+              <div class="vslip-gold-foil-sheen" aria-hidden="true"></div>
+              <div class="vslip-gold-flecks" aria-hidden="true"></div>
+              <div class="vslip-outer">
+                <div class="vslip-columns">
+                  <div class="vslip-col vslip-col-meta">
+                    <span id="card-code" class="vslip-vtext vslip-serial v-text">丙午年第〇四八二号</span>
+                    <div class="vslip-cipher-foot">
+                      <span class="vslip-vtext vslip-maker v-text">阁下拟方</span>
+                      <img src="assets/seal-cipher-v13.png" alt="传香秘符篆印" class="vslip-seal-cipher" width="44" height="44" />
+                    </div>
+                  </div>
+
+                  <div class="vslip-col vslip-col-botanical">
+                    <p id="card-vcol-3" class="vslip-vtext vslip-body v-text">沫细如雪<span class="vp">，</span>鲜爽清甘<span class="vp">，</span>余韵悠长<span class="vp">。</span></p>
+                    <img src="assets/px-osmanthus-sprig-v11.png" alt="" class="vslip-osmanthus-px" width="54" height="108" aria-hidden="true" />
+                  </div>
+
+                  <div class="vslip-col">
+                    <p id="card-vcol-2" class="vslip-vtext vslip-body v-text">取山泉八十二度清泡<span class="vp">，</span>静候闷泡六十息<span class="vp">。</span></p>
+                  </div>
+
+                  <div class="vslip-col">
+                    <p id="card-vcol-1" class="vslip-vtext vslip-body v-text">宇治抹茶四克入盏<span class="vp">，</span>佐以秋日金桂花蜜<span class="vp">。</span></p>
+                  </div>
+
+                  <div class="vslip-col vslip-col-title">
+                    <span class="vslip-vtext vslip-kicker v-text">茶方志<i class="v-middot"></i>传香茶笺</span>
+                    <div class="vslip-title-lockup">
+                      <span id="card-title-inf" class="vslip-vtext vslip-inf-sub v-text">桂花蜜</span>
+                      <i class="vslip-vermilion-dot" aria-hidden="true"></i>
+                      <h2 id="card-title-base" class="vslip-vtext vslip-main-title v-text">宇治抹茶</h2>
+                    </div>
+                    <img src="assets/chop-chafang.png" alt="茶方之印" class="vslip-chop" width="38" height="38" />
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Right Flank Aligned on Exact Same Centerline -->
+            <div class="desk-print-tools">
+              <button id="btn-copy-code" type="button" class="woodblock-stamp-btn">
+                <span class="woodblock-stamp-inner v-text">拓印茶令</span>
+              </button>
+              <button id="btn-lantern-wish" type="button" class="night-v-link v-text">放灯寄远</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           FRAME 04: 肆 · 围炉候汤
+           Seedream 5.5 Moonlit Rooftop Hearth + Sleeping Calico Cat + Real Painted Fan +
+           Interactive WebGL Firelight Bloom & Ember Shader!
+      ========================================================== -->
+      <section id="stage-04" class="game-frame frame-04" data-stage-index="4" aria-hidden="true">
+        <div class="frame-bg parallax-bg">
+          <img src="assets/sd-hearth-v14.jpg" alt="月夜山瀑露台石灶沸水、熟睡三花猫与编织蒲扇" class="bg-art bg-hearth" />
+          <canvas id="canvas-brew-hearth" class="bg-fx" width="480" height="270"></canvas>
+        </div>
+
+        <div class="hearth-vertical-poem">
+          <p class="hp-sub v-text">
+            <strong id="brew-target-name">桂花蜜<i class="v-middot"></i>宇治抹茶</strong><i class="v-middot"></i><span id="brew-target-temp">八十二度</span>
+          </p>
+          <h2 class="hp-title v-text">松风沸水<span class="vp">，</span>准时出汤</h2>
+          <span class="hp-kicker v-text">卷肆<i class="v-middot"></i>围炉候汤</span>
+        </div>
+
+        <!-- Direct Diegetic Hotspot Over the Real Painted Bamboo Fan on the Mat -->
+        <button id="btn-fan-hotspot" type="button" class="painted-fan-hotspot" title="按住草席蒲扇催火" aria-label="按住草席蒲扇催火"></button>
+
+        <!-- Unified Carved Rosewood & Brass Hearth Tally Rail in Lower-Left Open Corner (100% Clear of Cat, Fan & Hearth!) -->
+        <div class="hearth-unified-rail">
+          <button id="btn-pour-hold" type="button" class="hearth-fan-action">
+            <span class="fan-action-label">按住催火</span>
+          </button>
+
+          <div class="hearth-rail-gauge" aria-label="茶经三沸火候">
+            <div id="brew-pixel-segments" class="ember-pip-row"></div>
+            <div class="ember-phase-captions">
+              <span>蟹眼</span>
+              <span class="phase-peak">佳境</span>
+              <span>松风</span>
+            </div>
+          </div>
+
+          <div id="brew-seal-stamp" class="hearth-eval-chop hidden">
+            <strong id="brew-seal-grade">上上</strong>
+            <span id="brew-seal-pct">98%</span>
+            <button id="btn-brew-reset" type="button" class="eval-reset-link">重温</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           FRAME 05: 伍 · 流觞茶脉长卷
+           Seedream 5.5 Museum Song 青绿山水 Winding-River Handscroll (5 Real Floating Cups!) +
+           WebGL Flowing Water Caustics & Drifting Mist Shader + 3D Scroll Tilt!
+      ========================================================== -->
+      <section id="stage-05" class="game-frame frame-05" data-stage-index="5" aria-hidden="true">
+        <div class="frame-bg">
+          <img src="assets/desk-malachite-v13.jpg" alt="宋式石绿暗锦展案" class="bg-art" />
+        </div>
+
+        <div class="silk-brocade-stage">
+          <div class="handscroll-wrap tilt-3d-handscroll">
+            <div class="scroll-roller" aria-hidden="true"></div>
+
+            <div class="genealogy-scroll-body">
+              <div class="scroll-lantern-wash" aria-hidden="true"></div>
+
+              <div class="scroll-frontispiece" aria-hidden="true">
+                <span class="frontis-kicker v-text">卷伍<i class="v-middot"></i>流觞茶脉长卷</span>
+                <h2 class="frontis-title v-text">一盏初方<span class="vp">，</span>生出万千支脉</h2>
+              </div>
+
+              <!-- Center: Museum Seedream 5.5 Song 青绿山水 Handscroll with Real Floating Cups! -->
+              <div class="genealogy-diagram-pane">
+                <img src="assets/sd-shanshui-v14.jpg" alt="宋代青绿山水曲水流觞像素手卷" class="scroll-landscape-px" />
+                <div id="constellation-nodes" class="genealogy-tags-layer" role="tree" aria-label="流觞茶脉题名"></div>
+              </div>
+
+              <!-- Right: Authentic Vertical Calligraphy Colophon (卷尾题跋) -->
+              <aside class="scroll-v-colophon">
+                <div class="vcol-strip vcol-action-strip">
+                  <button id="btn-fork-my-tea" type="button" class="vcol-seal-trigger">
+                    <span class="v-text">执笔续写新枝</span>
+                  </button>
+                </div>
+
+                <div class="vcol-strip">
+                  <p id="diff-note" class="vcol-body v-text">最初秋夜冷萃母方，已衍生冷萃、气泡与热拿铁诸支脉。</p>
+                </div>
+
+                <div class="vcol-strip">
+                  <div id="diff-lines" class="vcol-zhupi-list"></div>
+                </div>
+
+                <div class="vcol-strip vcol-author-strip">
+                  <span id="diff-author" class="vcol-author v-text">山野像素<i class="v-middot"></i>二千八百余次延续</span>
+                </div>
+
+                <div class="vcol-strip vcol-hero-strip">
+                  <span id="diff-lineage-path" class="vcol-path v-text">茶脉源头</span>
+                  <h3 id="diff-title" class="vcol-title v-text">桂花乌龙冷萃</h3>
+                  <img src="assets/chop-chafang.png" alt="茶方之印" class="vcol-chop" width="32" height="32" />
+                </div>
+              </aside>
+            </div>
+
+            <div class="scroll-roller" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           FRAME 06: 归 · 晨窗留名
+           Dawn Moon Window + LIVE WebGL Volumetric 35° Morning God-Rays Shader +
+           Dramatic Dual-Sunbeam Hanging Scroll (3D Parallax) & Bare Brushed-Ink Signature
+      ========================================================== -->
+      <section id="stage-06" class="game-frame frame-06" data-stage-index="6" aria-hidden="true">
+        <div class="frame-bg parallax-bg">
+          <img src="assets/scene-moon-window-v12.jpg" alt="像素晨光斜射的宋代茶室月洞窗与远山茶田" class="bg-art bg-moon-window" />
+          <canvas id="canvas-fx-06" class="bg-fx" width="480" height="270"></canvas>
+        </div>
+
+        <div class="moon-finale-stage">
+          <aside class="px-hanging-scroll-mount tilt-3d-scroll">
+            <img src="assets/hanging-scroll-v13.png" alt="" class="px-scroll-bg-sprite" width="336" height="492" aria-hidden="true" />
+
+            <div class="px-scroll-content-grid">
+              <div class="closing-sign-col">
+                <span class="closing-v-kicker v-text">卷终<i class="v-middot"></i>晨窗留名</span>
+
+                <form id="pass-form" class="v-painting-sign-form" novalidate>
+                  <div class="v-bare-signature" title="点击修改落款署名">
+                    <span id="input-player-name" class="v-signature-editable v-text" contenteditable="true" role="textbox" aria-label="茶师落款" spellcheck="false">秋风煎茶</span>
+                    <span class="v-signature-suffix v-text">题</span>
+                  </div>
+                  <button type="submit" class="px-stone-seal-btn" title="用印留名">
+                    <img src="assets/seal-sign.png" alt="用印留名" width="48" height="48" />
+                  </button>
+                </form>
+
+                <div id="minted-pass" class="stamped-v-note v-text hidden" aria-live="polite">
+                  <span id="minted-pass-text">茶师〇八四二</span>
+                </div>
+              </div>
+
+              <div class="closing-poem-col">
+                <p class="closing-v-verse v-text">山谷晨光初露<span class="vp">，</span>茶汤犹温<span class="vp">。</span></p>
+                <h2 class="closing-v-headline v-text">一盏茶方<span class="vp">，</span>自此流转</h2>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <!-- DEDICATED ARCHIVAL LACQUER FOOTER LEDGER -->
+    <footer class="archival-footer-bar">
+      <div class="footer-folio-label">
+        <span id="footer-chapter-title">序 · 暮色茶亭</span>
+      </div>
+
+      <nav class="archival-chapter-nav" aria-label="茶方七幕目录">
+        <button type="button" class="ch-btn active js-goto-stage" data-stage="0" data-target-stage="0">序</button>
+        <button type="button" class="ch-btn js-goto-stage" data-stage="1" data-target-stage="1">壹</button>
+        <button type="button" class="ch-btn js-goto-stage" data-stage="2" data-target-stage="2">贰</button>
+        <button type="button" class="ch-btn js-goto-stage" data-stage="3" data-target-stage="3">叁</button>
+        <button type="button" class="ch-btn js-goto-stage" data-stage="4" data-target-stage="4">肆</button>
+        <button type="button" class="ch-btn js-goto-stage" data-stage="5" data-target-stage="5">伍</button>
+        <button type="button" class="ch-btn js-goto-stage" data-stage="6" data-target-stage="6">归</button>
+      </nav>
+
+      <div class="footer-quiet-tools">
+        <button id="btn-sound-toggle" class="quiet-glyph-btn" type="button" title="开关像素音效" aria-pressed="true">
+          <span id="sfx-label">音</span>
+        </button>
+        <button id="btn-open-download" class="quiet-glyph-btn" type="button" title="获取茶方志应用">
+          藏
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- XUAN-PAPER ACQUISITION MODAL -->
+  <div id="download-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-xuan">
+      <div class="wusilan-box modal-inner">
+        <div class="modal-head">
+          <span id="modal-title" class="modal-title">获取茶方志</span>
+          <button id="btn-close-modal" type="button" class="modal-close" aria-label="关闭弹窗">✕</button>
+        </div>
+        <p class="save-desc">随时随地创作、收藏、分享、复刻与再创作每一盏茶方：</p>
+        <div class="modal-grid">
+          <div class="modal-card">
+            <canvas id="modal-qr-1" width="57" height="57" aria-hidden="true"></canvas>
+            <div>
+              <strong>iOS 与 Android 应用</strong>
+              <p>离线茶谱、候汤轻震提醒与高清木刻茶笺导出。</p>
+            </div>
+          </div>
+          <div class="modal-card">
+            <canvas id="modal-qr-2" width="57" height="57" aria-hidden="true"></canvas>
+            <div>
+              <strong>茶方志 · 微信小程序</strong>
+              <p>免安装即扫即用，凭好友茶令一比一复刻。</p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button id="btn-modal-confirm" type="button" class="folio-next-cue">继续游览</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pixel-toast" class="pixel-toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="audio.js"></script>
+  <script src="pixel-scenes.js"></script>
+  <script src="webgl-stage.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

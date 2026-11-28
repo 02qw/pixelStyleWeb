@@ -1,0 +1,2032 @@
+/* ==========================================================================
+   茶方志 CHABIT — ITERATION 14 HD-2D SHADERS, 3D DEPTH & SEEDREAM 5.5 PERSONALITY
+   - Real-Time WebGL GLSL Atmospheric Volumetric Lighting & God-Rays Overlay
+   - Smooth 3D Perspective Depth Parallax, 3D Tilting Codex & 3D Gold-Leaf Foil Card
+   - Cozy Teahouse Cat Continuity (Balcony Calico, Desk Ginger Kitten, Ladder Calico, Fireside Sleeper)
+   - All 4 Bespoke Museum Woodblock Tea Plates + Museum Song 青绿山水 Handscroll
+========================================================================== */
+
+:root {
+  --font-serif: 'Noto Serif CJK SC', 'Songti SC', 'STSong', 'Source Han Serif SC', serif;
+  --font-mono: 'Maple Mono NF CN', 'Noto Sans Mono CJK SC', monospace;
+
+  --lacquer-dark: #110c09;
+  --ink-deep: #241913;
+  --ink-mid: #544030;
+  --ink-muted: #7f6953;
+  --ink-rule: rgba(54, 38, 25, 0.24);
+  --ink-border: #3a291e;
+
+  --vermilion: #ae3925;
+  --vermilion-deep: #852819;
+
+  --tilt-x: 0;
+  --tilt-y: 0;
+  --foil-x: 32%;
+  --foil-y: 28%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--lacquer-dark);
+  color: var(--ink-deep);
+  font-family: var(--font-serif);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+img,
+canvas {
+  display: block;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   GLOBAL RIGOROUS EAST ASIAN VERTICAL TYPOGRAPHY
+========================================================================== */
+.v-text {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-feature-settings: "vert" 1, "vrt2" 1;
+}
+
+.v-middot {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  background: currentColor;
+  margin: 5px auto;
+  vertical-align: middle;
+  opacity: 0.72;
+}
+
+.vp {
+  display: inline-block;
+  position: relative;
+  left: 0.24em;
+  top: -0.18em;
+  line-height: 1;
+}
+
+/* ==========================================================================
+   ARCHIVAL LACQUER CABINET BEZEL, WEBGL ATMOSPHERE & 3D PARALLAX
+========================================================================== */
+.archival-shell {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 0;
+  background: linear-gradient(180deg, #17100c 0%, #100b08 100%);
+}
+
+.stage-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  overflow: hidden;
+  background: #0d0907;
+  border: 2px solid #493624;
+  box-shadow:
+    inset 0 0 0 1px rgba(218, 182, 118, 0.22),
+    0 2px 12px rgba(0, 0, 0, 0.65);
+  perspective: 1400px;
+}
+
+/* Real-Time WebGL GLSL Atmospheric Volumetric Lighting, God-Rays, Firelight & Firefly Shader */
+.webgl-atmosphere {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.transition-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 60;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+.game-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.game-frame.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 5;
+}
+
+.frame-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Subtle 3D Camera Depth Parallax on Full-Bleed Scenic Backgrounds */
+.parallax-bg {
+  transform: scale(1.03) translate3d(calc(var(--tilt-x) * -10px), calc(var(--tilt-y) * -6px), 0);
+  transition: transform 0.16s ease-out;
+  will-change: transform;
+}
+
+.bg-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.bg-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* Dedicated 44px Archival Lacquer Footer Ledger */
+.archival-footer-bar {
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 14px;
+  background: #110c09;
+}
+
+.footer-folio-label {
+  justify-self: start;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  color: rgba(232, 210, 174, 0.84);
+}
+
+.archival-chapter-nav {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.ch-btn {
+  position: relative;
+  background: none;
+  border: 0;
+  padding: 3px 4px 10px;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: rgba(232, 214, 182, 0.72);
+  cursor: pointer;
+  transition: color 0.14s ease;
+}
+
+.ch-btn:hover {
+  color: #fff3da;
+}
+
+.ch-btn.active {
+  color: #fff6e2;
+  font-weight: 700;
+}
+
+.ch-btn.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  background: #cf4a32;
+}
+
+.footer-quiet-tools {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.quiet-glyph-btn {
+  background: none;
+  border: 0;
+  padding: 4px 4px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: rgba(232, 212, 178, 0.76);
+  cursor: pointer;
+  transition: color 0.14s ease;
+}
+
+.quiet-glyph-btn:hover {
+  color: #fff5df;
+}
+
+/* ==========================================================================
+   FRAME 00: 序 · 暮色茶亭
+   Seedream 5.5 Twilight Balcony + Calico Cat on Railing + 3D Depth Parallax
+========================================================================== */
+.hero-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+}
+
+/* Serene wide open twilight indigo sky right of osmanthus bough */
+.hero-vertical-lockup {
+  position: absolute;
+  top: 7.5vh;
+  left: 60.5%;
+  transform: translateX(-50%) translate3d(calc(var(--tilt-x) * 12px), calc(var(--tilt-y) * 8px), 0);
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 20px;
+  transition: transform 0.18s ease-out;
+}
+
+.hero-left-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-top: 18px;
+}
+
+.hero-v-poem {
+  margin: 0;
+  font-size: 14.5px;
+  letter-spacing: 0.2em;
+  color: rgba(244, 233, 210, 0.92);
+  text-shadow: 0 2px 8px rgba(10, 12, 28, 0.92);
+}
+
+.hero-v-chop {
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+  box-shadow: 0 2px 6px rgba(10, 8, 18, 0.6);
+}
+
+.hero-v-title {
+  margin: 0;
+  line-height: 0;
+}
+
+.hero-vlogo-img {
+  width: 90px;
+  height: 240px;
+  image-rendering: pixelated;
+}
+
+/* Luminous Unboxed Calligraphic Entry Cue Anchored Cleanly Along Open Wooden Balustrade */
+.balustrade-ink-cta {
+  position: absolute;
+  left: 52.5%;
+  bottom: 10.6%;
+  transform: translateX(-50%);
+  background: none;
+  border: 0;
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.balustrade-ink-cta:hover {
+  transform: translateX(-50%) translateY(-2px);
+}
+
+.cta-vermilion-dot {
+  width: 5px;
+  height: 5px;
+  background: #e0563a;
+  display: inline-block;
+  box-shadow: 0 1px 5px rgba(8, 4, 2, 0.95);
+}
+
+.balustrade-ink-label {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
+  color: #f8ebd0;
+  text-shadow:
+    0 2px 0 rgba(18, 10, 6, 0.96),
+    0 0 14px rgba(18, 10, 6, 0.9);
+}
+
+.balustrade-ink-cta:hover .balustrade-ink-label {
+  color: #fff9e8;
+}
+
+/* ==========================================================================
+   FRAME 01: 壹 · 择茶调方
+   Seedream 5.5 Living Candlelit Tea Desk (Candle, Bonsai, Incense, Ginger Kitten!) +
+   3D Perspective Tilting Open Song Codex + All 4 Bespoke Woodblock Plates!
+========================================================================== */
+.desk-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 36px 26px 18px 6.5%;
+  perspective: 1600px;
+}
+
+/* Compact 3D Open Song Codex leaving Candle, Incense, Osmanthus Vase & Peeking Ginger Kitten Visible! */
+.song-book-spread {
+  position: relative;
+  width: min(1012px, 72.5%);
+  height: min(592px, 75%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr);
+  background: #eae0c7 url('assets/xuan-paper-tile.png') repeat;
+  background-size: 256px 256px;
+  border: 2px solid #2b1d14;
+  box-shadow:
+    0 4px 0 #cbba98,
+    0 7px 0 #312116,
+    0 10px 0 #b5a280,
+    18px 26px 46px rgba(6, 3, 2, 0.86);
+  transform-style: preserve-3d;
+}
+
+.tilt-3d-book {
+  transform: rotateX(calc(2.4deg + var(--tilt-y) * -2.6deg)) rotateY(calc(-1.5deg + var(--tilt-x) * 3.2deg));
+  transition: transform 0.2s ease-out;
+}
+
+.paper-lantern-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  background:
+    radial-gradient(ellipse 68% 76% at 10% 8%, rgba(255, 224, 152, 0.26) 0%, rgba(255, 224, 152, 0) 62%),
+    linear-gradient(125deg, rgba(255, 240, 200, 0.06) 0%, rgba(54, 34, 18, 0.06) 68%, rgba(28, 16, 9, 0.2) 100%);
+}
+
+/* Interactive 3D Candlelight Specular Glare Gliding Across the Open Book */
+.book-specular-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 11;
+  background: radial-gradient(
+    circle 340px at var(--foil-x) var(--foil-y),
+    rgba(255, 242, 204, 0.22) 0%,
+    rgba(255, 232, 174, 0.06) 45%,
+    transparent 74%
+  );
+  mix-blend-mode: soft-light;
+}
+
+.book-stitch-edge {
+  position: absolute;
+  top: 44px;
+  bottom: 44px;
+  width: 10px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.stitch-left {
+  left: 0;
+}
+
+.stitch-right {
+  right: 0;
+}
+
+.book-stitch-edge span {
+  display: block;
+  width: 10px;
+  height: 2px;
+  background: #f5ebd4;
+  box-shadow: 0 1px 0 rgba(48, 32, 20, 0.55), 0 -1px 0 rgba(48, 32, 20, 0.35);
+}
+
+.folio-page {
+  position: relative;
+  padding: 12px 14px;
+  display: flex;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.folio-left {
+  background: linear-gradient(
+    90deg,
+    rgba(244, 232, 204, 0.26) 0%,
+    rgba(244, 234, 208, 0.2) 72%,
+    rgba(116, 88, 58, 0.16) 94%,
+    rgba(78, 56, 36, 0.26) 100%
+  );
+}
+
+.folio-right {
+  background: linear-gradient(
+    90deg,
+    rgba(78, 56, 36, 0.26) 0%,
+    rgba(116, 88, 58, 0.14) 7%,
+    rgba(240, 228, 200, 0.22) 22%,
+    rgba(224, 208, 178, 0.24) 100%
+  );
+}
+
+.wusilan-box {
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--ink-border);
+  padding: 4px;
+  position: relative;
+}
+
+.wusilan-box::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(58, 41, 30, 0.45);
+  pointer-events: none;
+}
+
+.folio-gutter {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  background: linear-gradient(
+    90deg,
+    rgba(130, 102, 70, 0.22) 0%,
+    rgba(104, 78, 52, 0.36) 44%,
+    rgba(72, 52, 34, 0.46) 50%,
+    rgba(104, 78, 52, 0.36) 56%,
+    rgba(130, 102, 70, 0.22) 100%
+  );
+  border-left: 1px solid rgba(58, 41, 30, 0.28);
+  border-right: 1px solid rgba(58, 41, 30, 0.28);
+}
+
+.gutter-rule {
+  width: 1px;
+  flex: 1;
+  background: rgba(58, 41, 30, 0.3);
+  margin: 5px 0;
+}
+
+.banxin-fishtail-svg {
+  flex: 0 0 auto;
+  margin: 4px 0;
+}
+
+.fishtail-flip {
+  transform: rotate(180deg);
+}
+
+.banxin-title {
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: var(--ink-deep);
+  margin: 8px 0;
+}
+
+/* LEFT FOLIO PAGE */
+.left-page-inner {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  padding: 14px 12px 12px 8px;
+}
+
+.folio-vertical-margin {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  border-right: 1px solid var(--ink-rule);
+  padding: 0 3px 8px 0;
+}
+
+.v-ch {
+  font-size: 12px;
+  color: var(--vermilion);
+  letter-spacing: 0.12em;
+}
+
+.v-serial {
+  font-size: 11px;
+  color: var(--ink-muted);
+  letter-spacing: 0.1em;
+}
+
+.folio-plate-col {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 8px 4px 14px;
+  height: 100%;
+}
+
+.woodblock-specimen-area {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 4px 6px 4px;
+}
+
+/* All 4 Woodblock Tea Plates Press Naturally Into Handmade Xuan Paper Tooth! */
+.woodblock-px-img {
+  width: 288px;
+  height: 288px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  filter: contrast(1.04);
+}
+
+.plate-v-header {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.folio-v-kicker {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+}
+
+.folio-v-tea-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink-deep);
+}
+
+.plate-v-caption {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+  padding-top: 16px;
+}
+
+.folio-marginalia {
+  border-top: 1px solid var(--ink-rule);
+  padding-top: 10px;
+}
+
+.formula-prose {
+  margin: 0 0 5px;
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--ink-deep);
+}
+
+.tasting-marginalia {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--vermilion);
+}
+
+/* RIGHT FOLIO PAGE */
+.right-page-inner {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 10px;
+}
+
+.wusilan-vertical-matrix {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--ink-rule);
+}
+
+.wcol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 2px 6px;
+  border-right: 1px solid var(--ink-rule);
+}
+
+.wcol:last-child {
+  border-right: 0;
+}
+
+.wcol-head {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--ink-mid);
+  padding-bottom: 7px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(58, 41, 30, 0.24);
+  width: 46%;
+  display: flex;
+  justify-content: center;
+}
+
+.wcol-options {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+}
+
+.wcol-choice {
+  position: relative;
+  width: 100%;
+  max-width: 84px;
+  height: 84px;
+  background: none;
+  border: 0;
+  padding: 9px 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--ink-deep);
+  transition: color 0.12s ease;
+}
+
+.wcol-choice:hover strong {
+  color: var(--vermilion);
+}
+
+.wcol-choice strong {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  position: relative;
+  z-index: 2;
+}
+
+.wcol-choice small {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  line-height: 1;
+  position: relative;
+  z-index: 2;
+}
+
+.wcol-choice.selected strong,
+.wcol-choice.selected small {
+  color: var(--vermilion);
+}
+
+.callig-mark-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1;
+}
+
+.wcol-choice.selected .callig-mark-svg {
+  opacity: 1;
+}
+
+.folio-seal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+}
+
+.folio-next-cue {
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--ink-mid);
+  cursor: pointer;
+  transition: color 0.12s ease;
+}
+
+.folio-next-cue .cue-arrow {
+  font-style: normal;
+  font-size: 16px;
+  color: var(--vermilion);
+}
+
+.folio-next-cue:hover {
+  color: var(--vermilion);
+}
+
+.px-stone-seal-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.px-stone-seal-btn:hover {
+  transform: scale(1.06);
+}
+
+.px-stone-seal-btn img {
+  image-rendering: pixelated;
+}
+
+/* ==========================================================================
+   FRAME 02: 贰 · 百宝茶匣
+   Seedream 5.5 Apothecary + Playful Calico Cat on Ladder + Real Alcove Scroll (3D Sway)
+========================================================================== */
+.shelf-hotspots-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.px-shelf-spot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 64px;
+  height: 82px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.spot-silk-tag {
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  width: 38px;
+  height: 60px;
+  image-rendering: pixelated;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  filter: drop-shadow(0 4px 6px rgba(10, 5, 3, 0.88));
+}
+
+.px-shelf-spot:hover .spot-silk-tag {
+  opacity: 0.65;
+}
+
+.px-shelf-spot.active .spot-silk-tag {
+  opacity: 1;
+}
+
+/* Aligned Directly Inside the Real Right Carved-Wood Alcove Above Both Flickering Candles! */
+.px-apothecary-scroll-mount {
+  position: absolute;
+  top: 232px;
+  right: 12px;
+  z-index: 4;
+  width: 222px;
+  height: 416px;
+  transform-origin: top center;
+}
+
+.tilt-3d-scroll {
+  transform: rotateY(calc(var(--tilt-x) * -4.2deg)) rotateX(calc(var(--tilt-y) * 2.2deg));
+  transition: transform 0.22s ease-out;
+}
+
+.px-apoth-bg-sprite {
+  width: 222px;
+  height: 416px;
+  image-rendering: pixelated;
+}
+
+.px-apoth-content {
+  position: absolute;
+  left: 28px;
+  top: 88px;
+  width: 162px;
+  height: 288px;
+  padding: 10px 6px;
+  display: grid;
+  grid-template-columns: 32px 1fr 22px 30px 18px;
+  align-items: start;
+  justify-items: center;
+}
+
+.apoth-v-ch {
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: #6e1f14;
+}
+
+.apoth-v-name {
+  margin: 0;
+  font-size: 18.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: #1c110a;
+}
+
+.apoth-v-prov {
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: #422f20;
+  padding-top: 4px;
+}
+
+.apoth-v-prose {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  letter-spacing: 0.05em;
+  color: #26180f;
+  height: 266px;
+}
+
+.apoth-v-action-col {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  border-right: 1px solid rgba(46, 28, 16, 0.25);
+  padding-right: 4px;
+}
+
+.apoth-v-count {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #543d2a;
+}
+
+.apoth-v-bookmark {
+  background: none;
+  border: 0;
+  padding: 2px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #422e1f;
+  cursor: pointer;
+}
+
+.apoth-v-bookmark:hover {
+  color: #7d2215;
+}
+
+.apoth-v-brew-seal {
+  background: none;
+  border: 1.5px solid #7c2214;
+  padding: 6px 3px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #7c2214;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.apoth-v-brew-seal:hover {
+  background: #7c2214;
+  color: #e8d4ac;
+}
+
+.roller-cap-btn {
+  position: absolute;
+  bottom: 8px;
+  width: 24px;
+  height: 24px;
+  background: none;
+  border: 0;
+  color: rgba(236, 202, 134, 0.84);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.roller-cap-btn:hover {
+  color: #fff3d4;
+}
+
+.roller-cap-left {
+  left: -18px;
+}
+
+.roller-cap-right {
+  right: -18px;
+}
+
+/* ==========================================================================
+   FRAME 03: 叁 · 传香茶笺
+   Seedream 5.5 Sky-Lantern Lattice Window + 3D Collectible Gold-Leaf (洒金) Tea Slip
+========================================================================== */
+.vertical-slip-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 9.5%;
+  perspective: 1200px;
+}
+
+.slip-desk-ensemble {
+  position: relative;
+  display: flex;
+  align-items: center;
+  transform-style: preserve-3d;
+}
+
+/* 3D Collectible Foil Card Tilt Responding Smoothly to Cursor */
+.tilt-3d-card {
+  transform: rotateX(calc(2.5deg + var(--tilt-y) * -5.5deg)) rotateY(calc(-5.5deg + var(--tilt-x) * 7.5deg));
+  transition: transform 0.18s ease-out;
+}
+
+.stacked-paper-underlay {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  margin-right: -8px;
+  z-index: 1;
+}
+
+.paper-sheet-edge {
+  width: 42px;
+  height: 78px;
+  padding-right: 8px;
+  border: 1.5px solid #2b1d14;
+  border-right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  box-shadow: -4px 8px 16px rgba(6, 4, 2, 0.58);
+  transition: transform 0.14s ease;
+}
+
+.paper-sheet-edge:hover {
+  transform: translateX(-4px);
+}
+
+.paper-sheet-edge.active {
+  transform: translateX(-8px);
+  border-color: #e4be76;
+}
+
+.sheet-parchment {
+  background:
+    linear-gradient(135deg, rgba(240, 229, 204, 0.92) 0%, rgba(214, 198, 166, 0.94) 100%),
+    url('assets/xuan-paper-tile.png') repeat;
+  color: #291c14;
+}
+
+.sheet-celadon {
+  background: linear-gradient(135deg, #2b473c 0%, #192d25 100%);
+  color: #e3ebdc;
+}
+
+.sheet-lacquer {
+  background: linear-gradient(135deg, #4b1a16 0%, #2e0f0d 100%);
+  color: #f3e1c4;
+}
+
+.vertical-wusilan-slip {
+  position: relative;
+  z-index: 2;
+  width: 454px;
+  height: 552px;
+  padding: 15px;
+  border: 2px solid #2b1d14;
+  box-shadow:
+    22px 28px 54px rgba(4, 3, 6, 0.88),
+    0 0 0 1px rgba(232, 194, 122, 0.32);
+  overflow: hidden;
+}
+
+.vertical-wusilan-slip.theme-parchment {
+  background:
+    linear-gradient(132deg, rgba(244, 235, 212, 0.86) 0%, rgba(232, 219, 190, 0.9) 60%, rgba(216, 200, 168, 0.94) 100%),
+    url('assets/xuan-paper-tile.png') repeat;
+  background-size: auto, 256px 256px;
+  color: var(--ink-deep);
+}
+
+.vertical-wusilan-slip.theme-celadon {
+  background: linear-gradient(135deg, #253f34 0%, #192c24 65%, #12211b 100%);
+  color: #eef2e6;
+}
+
+.vertical-wusilan-slip.theme-lacquer {
+  background: linear-gradient(135deg, #451814 0%, #2c0f0d 65%, #1f0a09 100%);
+  color: #f5e6cf;
+}
+
+/* Interactive 3D Iridescent Gold-Leaf (洒金) Foil Sheen Gliding Diagonally Across Slip */
+.vslip-gold-foil-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background:
+    radial-gradient(circle 280px at var(--foil-x) var(--foil-y), rgba(255, 224, 134, 0.34) 0%, rgba(245, 196, 92, 0.12) 42%, transparent 72%),
+    linear-gradient(128deg, transparent 22%, rgba(255, 228, 146, 0.22) 46%, rgba(255, 246, 204, 0.32) 50%, rgba(234, 182, 82, 0.16) 54%, transparent 76%);
+  mix-blend-mode: soft-light;
+}
+
+/* Subtle Sprinkled Gold-Leaf Flecks (洒金宣纸) Embedded in the Handmade Paper */
+.vslip-gold-flecks {
+  position: absolute;
+  inset: 14px;
+  pointer-events: none;
+  z-index: 4;
+  background-image:
+    radial-gradient(2px 2px at 14% 22%, rgba(212, 162, 62, 0.72), transparent),
+    radial-gradient(2px 1.5px at 38% 12%, rgba(232, 184, 78, 0.65), transparent),
+    radial-gradient(1.5px 2px at 66% 18%, rgba(206, 154, 56, 0.68), transparent),
+    radial-gradient(2.5px 2px at 84% 34%, rgba(236, 192, 88, 0.7), transparent),
+    radial-gradient(2px 2px at 26% 62%, rgba(218, 168, 66, 0.64), transparent),
+    radial-gradient(2px 1.5px at 54% 76%, rgba(234, 188, 84, 0.72), transparent),
+    radial-gradient(2px 2px at 78% 82%, rgba(212, 160, 58, 0.66), transparent),
+    radial-gradient(1.5px 1.5px at 42% 44%, rgba(226, 178, 76, 0.58), transparent);
+}
+
+.vslip-outer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 2px solid currentColor;
+  padding: 4px;
+}
+
+.vslip-outer::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid currentColor;
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.vslip-columns {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 82px 1fr 1fr 1fr 98px;
+}
+
+.vslip-col {
+  position: relative;
+  border-right: 1px solid rgba(92, 68, 46, 0.28);
+  padding: 24px 6px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.theme-celadon .vslip-col,
+.theme-lacquer .vslip-col {
+  border-right-color: rgba(235, 224, 198, 0.24);
+}
+
+.vslip-col:last-child {
+  border-right: 0;
+}
+
+.vslip-col-meta {
+  justify-content: space-between;
+}
+
+.vslip-serial {
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  opacity: 0.68;
+}
+
+.vslip-cipher-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.vslip-maker {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  opacity: 0.72;
+}
+
+.vslip-seal-cipher {
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+  opacity: 0.9;
+}
+
+.vslip-body {
+  margin: 0;
+  font-size: 16.5px;
+  letter-spacing: 0.18em;
+  line-height: 1.48;
+}
+
+.vslip-col-botanical {
+  justify-content: space-between;
+}
+
+.vslip-osmanthus-px {
+  width: 54px;
+  height: 108px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  margin-bottom: 4px;
+  opacity: 0.94;
+}
+
+.theme-celadon .vslip-osmanthus-px,
+.theme-lacquer .vslip-osmanthus-px {
+  filter: brightness(1.16) contrast(1.06);
+}
+
+.vslip-col-title {
+  justify-content: space-between;
+  padding-top: 20px;
+  padding-bottom: 18px;
+}
+
+.vslip-kicker {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  opacity: 0.65;
+}
+
+.vslip-title-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.vslip-inf-sub {
+  font-size: 14.5px;
+  letter-spacing: 0.18em;
+  color: var(--vermilion);
+}
+
+.theme-celadon .vslip-inf-sub,
+.theme-lacquer .vslip-inf-sub {
+  color: #e9c474;
+}
+
+.vslip-vermilion-dot {
+  width: 4px;
+  height: 4px;
+  background: var(--vermilion);
+}
+
+.theme-celadon .vslip-vermilion-dot,
+.theme-lacquer .vslip-vermilion-dot {
+  background: #e9c474;
+}
+
+.vslip-main-title {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.vslip-chop {
+  width: 38px;
+  height: 38px;
+  image-rendering: pixelated;
+}
+
+.desk-print-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-left: 26px;
+}
+
+.woodblock-stamp-btn {
+  background: #4e1a13;
+  border: 2px solid #c29858;
+  padding: 3px;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 2px #2c0d09,
+    6px 10px 20px rgba(6, 3, 2, 0.78);
+  transition: transform 0.14s ease;
+}
+
+.woodblock-stamp-btn:hover {
+  transform: translateY(-2px);
+}
+
+.woodblock-stamp-inner {
+  display: block;
+  padding: 13px 8px;
+  border: 1px solid rgba(226, 192, 130, 0.44);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #f4e5c6;
+  background: linear-gradient(180deg, #742519 0%, #521a11 100%);
+}
+
+.night-v-link {
+  background: none;
+  border: 0;
+  border-right: 1px solid rgba(226, 198, 148, 0.52);
+  padding: 6px 8px 6px 2px;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: rgba(244, 228, 198, 0.9);
+  text-shadow: 0 2px 6px rgba(6, 4, 8, 0.9);
+  cursor: pointer;
+}
+
+.night-v-link:hover {
+  color: #fff6e0;
+  border-color: rgba(244, 212, 154, 0.9);
+}
+
+/* ==========================================================================
+   FRAME 04: 肆 · 围炉候汤
+   Seedream 5.5 Moonlit Hearth + Sleeping Calico Cat + Real Painted Bamboo Fan
+========================================================================== */
+.hearth-vertical-poem {
+  position: absolute;
+  top: 40px;
+  left: 56px;
+  z-index: 3;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.hp-kicker {
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  color: #e4c48a;
+  padding-top: 4px;
+  text-shadow: 0 2px 6px rgba(8, 10, 24, 0.9);
+}
+
+.hp-title {
+  margin: 0;
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #f6ead0;
+  text-shadow: 0 2px 10px rgba(8, 10, 24, 0.95);
+}
+
+.hp-sub {
+  margin: 0;
+  padding-top: 6px;
+  font-size: 13.5px;
+  letter-spacing: 0.16em;
+  color: rgba(238, 224, 196, 0.9);
+  text-shadow: 0 2px 6px rgba(8, 10, 24, 0.9);
+}
+
+.hp-sub strong {
+  font-weight: 600;
+  color: #f6e8cc;
+}
+
+/* Direct Diegetic Hotspot Right Over the Real Painted Bamboo Fan in sd-hearth-v14.jpg */
+.painted-fan-hotspot {
+  position: absolute;
+  left: 54%;
+  bottom: 1.5%;
+  width: 14.5%;
+  height: 11%;
+  z-index: 5;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Unified Carved Rosewood & Brass Hearth Tally Rail Parked Cleanly in Lower-Left Open Corner */
+.hearth-unified-rail {
+  position: absolute;
+  left: 36px;
+  bottom: 22px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 9px 14px;
+  background: rgba(20, 13, 10, 0.9);
+  border: 1.5px solid #8c683c;
+  box-shadow:
+    inset 0 0 0 1px rgba(232, 192, 122, 0.14),
+    0 6px 18px rgba(6, 4, 2, 0.8);
+}
+
+.hearth-fan-action {
+  background: linear-gradient(180deg, #8a2c1d 0%, #631d13 100%);
+  border: 1px solid #d4a45a;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.1s ease;
+}
+
+.hearth-fan-action:hover {
+  filter: brightness(1.12);
+}
+
+.hearth-fan-action.is-fanning {
+  transform: translateY(1px);
+  filter: brightness(1.25);
+}
+
+.fan-action-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  padding-left: 0.18em;
+  color: #f8ead0;
+}
+
+.hearth-rail-gauge {
+  width: 224px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ember-pip-row {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 5px;
+}
+
+.ember-seg {
+  height: 8px;
+  background: #2b1d16;
+  border: 1px solid rgba(164, 124, 74, 0.42);
+}
+
+.ember-seg.is-sweet {
+  border-color: #ebc06c;
+  background: rgba(235, 192, 108, 0.14);
+}
+
+.ember-seg.lit {
+  background: #dc7830;
+  border-color: #f5bc62;
+}
+
+.ember-seg.is-sweet.lit {
+  background: #f6cf70;
+  border-color: #fff2c2;
+}
+
+.ember-phase-captions {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  color: #d9c096;
+}
+
+.ember-phase-captions .phase-peak {
+  color: #f5d382;
+  font-weight: 700;
+  margin-left: 34%;
+}
+
+.hearth-eval-chop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(204, 166, 108, 0.3);
+  white-space: nowrap;
+}
+
+.hearth-eval-chop strong {
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  color: #f3d284;
+}
+
+.hearth-eval-chop span {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #e4c99c;
+}
+
+.eval-reset-link {
+  background: none;
+  border: 0;
+  padding: 0 2px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: #e2aa5c;
+  cursor: pointer;
+}
+
+.eval-reset-link:hover {
+  color: #fff0cc;
+}
+
+/* ==========================================================================
+   FRAME 05: 伍 · 流觞茶脉长卷
+   Seedream 5.5 Museum Song 青绿山水 Handscroll + WebGL Water Caustics & 3D Depth
+========================================================================== */
+.silk-brocade-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 24px;
+  perspective: 1800px;
+}
+
+.handscroll-wrap {
+  width: min(1312px, 96%);
+  height: min(674px, 91%);
+  display: grid;
+  grid-template-columns: 18px 1fr 18px;
+  box-shadow: 14px 26px 52px rgba(4, 7, 5, 0.86);
+}
+
+.tilt-3d-handscroll {
+  transform: rotateX(calc(1.2deg + var(--tilt-y) * -1.8deg)) rotateY(calc(var(--tilt-x) * 2.2deg));
+  transition: transform 0.22s ease-out;
+}
+
+.scroll-roller {
+  background: linear-gradient(90deg, #21150f 0%, #523826 42%, #3a2619 72%, #1d120d 100%);
+  border-top: 7px solid #bd9450;
+  border-bottom: 7px solid #bd9450;
+}
+
+.genealogy-scroll-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: 78px 1fr 312px;
+  background:
+    linear-gradient(135deg, rgba(242, 232, 208, 0.86) 0%, rgba(232, 220, 192, 0.9) 100%),
+    url('assets/xuan-paper-tile.png') repeat;
+  background-size: auto, 256px 256px;
+  border-top: 2px solid #2b1d14;
+  border-bottom: 2px solid #2b1d14;
+  padding: 12px 14px;
+}
+
+.scroll-lantern-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  background:
+    radial-gradient(ellipse 64% 76% at 10% 8%, rgba(255, 230, 170, 0.16) 0%, transparent 62%),
+    linear-gradient(95deg, transparent 70%, rgba(44, 28, 14, 0.1) 100%);
+}
+
+.scroll-frontispiece {
+  border: 1px solid rgba(58, 41, 30, 0.45);
+  border-right: 0;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 6px;
+  background: rgba(232, 218, 188, 0.42);
+}
+
+.frontis-kicker {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--vermilion);
+}
+
+.frontis-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--ink-deep);
+}
+
+.genealogy-diagram-pane {
+  position: relative;
+  border: 1px solid rgba(58, 41, 30, 0.45);
+  overflow: hidden;
+  background: #ece1c6;
+}
+
+.scroll-landscape-px {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.genealogy-tags-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.stream-station {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.st-inscription {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 7px 10px;
+  background: radial-gradient(ellipse 70% 68% at 50% 50%, rgba(244, 236, 214, 0.92) 0%, rgba(244, 236, 214, 0.65) 56%, rgba(244, 236, 214, 0) 100%);
+  text-shadow: 0 0 8px rgba(246, 238, 218, 0.96);
+  transition: transform 0.14s ease;
+}
+
+.stream-station:hover .st-inscription,
+.stream-station.active .st-inscription {
+  transform: translateY(-3px);
+}
+
+.st-ver {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: var(--vermilion);
+  line-height: 1;
+  padding-top: 2px;
+}
+
+.st-title {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #1f140d;
+  line-height: 1;
+}
+
+.stream-station:hover .st-title,
+.stream-station.active .st-title {
+  color: var(--vermilion);
+}
+
+.st-seal-pip {
+  width: 9px;
+  height: 9px;
+  background: rgba(54, 38, 25, 0.78);
+  border: 2px solid #f4ebd2;
+  box-shadow: 0 1px 4px rgba(24, 16, 10, 0.5);
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.stream-station.active .st-seal-pip {
+  width: 11px;
+  height: 11px;
+  background: var(--vermilion);
+  box-shadow:
+    0 0 0 2px rgba(174, 57, 37, 0.38),
+    0 2px 6px rgba(24, 16, 10, 0.55);
+}
+
+/* Right Third: Open Authentic Vertical Calligraphy Colophon (卷尾题跋) */
+.scroll-v-colophon {
+  border: 1px solid rgba(58, 41, 30, 0.45);
+  border-left: 0;
+  display: grid;
+  grid-template-columns: 56px 1fr 1fr 46px 72px;
+  background: rgba(232, 220, 192, 0.46);
+}
+
+.vcol-strip {
+  border-right: 1px solid var(--ink-rule);
+  padding: 20px 6px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.vcol-strip:last-child {
+  border-right: 0;
+}
+
+.vcol-hero-strip {
+  justify-content: space-between;
+}
+
+.vcol-path {
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  color: var(--vermilion);
+}
+
+.vcol-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--ink-deep);
+}
+
+.vcol-chop {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.vcol-author-strip {
+  padding-top: 26px;
+}
+
+.vcol-author {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+}
+
+.vcol-zhupi-list {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: 8px;
+  height: 100%;
+}
+
+.zhupi-v-line {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  color: var(--ink-deep);
+}
+
+.zhupi-v-line em {
+  font-style: normal;
+  color: var(--vermilion);
+  font-weight: 700;
+}
+
+.zhupi-v-line.zhupi-del {
+  color: var(--ink-muted);
+}
+
+.vcol-body {
+  margin: 0;
+  font-size: 13.5px;
+  letter-spacing: 0.12em;
+  line-height: 1.75;
+  color: var(--ink-mid);
+  max-height: 460px;
+}
+
+.vcol-action-strip {
+  justify-content: flex-end;
+  padding: 20px 4px 24px;
+  border-right: 1px solid rgba(58, 41, 30, 0.16);
+}
+
+.vcol-seal-trigger {
+  background: none;
+  border: 0;
+  border-right: 2px solid var(--vermilion);
+  padding: 10px 8px 10px 4px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--vermilion);
+  cursor: pointer;
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+
+.vcol-seal-trigger:hover {
+  transform: translateY(-2px);
+  color: var(--vermilion-deep);
+}
+
+/* ==========================================================================
+   FRAME 06: 归 · 晨窗留名
+   Dawn Moon Window + LIVE WebGL Volumetric God-Rays + Sunlit 3D Hanging Scroll
+========================================================================== */
+.moon-finale-stage {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding-left: 6.2%;
+}
+
+.px-hanging-scroll-mount {
+  position: relative;
+  width: 336px;
+  height: 492px;
+  transform-origin: top center;
+}
+
+.px-scroll-bg-sprite {
+  width: 336px;
+  height: 492px;
+  image-rendering: pixelated;
+}
+
+.px-scroll-content-grid {
+  position: absolute;
+  left: 45px;
+  top: 84px;
+  width: 243px;
+  height: 348px;
+  display: grid;
+  grid-template-columns: 98px 1fr;
+  padding: 16px 10px;
+}
+
+.closing-sign-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  border-right: 1px solid rgba(50, 34, 22, 0.25);
+  padding-right: 6px;
+}
+
+.closing-v-kicker {
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  color: #7c2214;
+}
+
+.v-painting-sign-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.v-bare-signature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.v-signature-editable {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: #1f130c;
+  outline: none;
+  cursor: text;
+  padding: 2px 4px;
+  border-right: 1px solid transparent;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+
+.v-signature-editable:hover,
+.v-signature-editable:focus {
+  border-right-color: rgba(174, 57, 37, 0.55);
+  color: #7c2214;
+}
+
+.v-signature-suffix {
+  font-size: 11.5px;
+  color: #4a3525;
+}
+
+.stamped-v-note {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #7c2214;
+}
+
+.closing-poem-col {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-left: 8px;
+}
+
+.closing-v-verse {
+  margin: 0;
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+  color: #3f2d1f;
+  align-self: flex-start;
+  padding-top: 8px;
+}
+
+.closing-v-headline {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #1a1009;
+}
+
+/* ==========================================================================
+   MODAL & TOAST
+========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(10, 7, 5, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-xuan {
+  width: min(560px, 92vw);
+  padding: 14px;
+  background: #eae0c7 url('assets/xuan-paper-tile.png') repeat;
+  border: 2px solid #2c1e14;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.8);
+}
+
+.modal-inner {
+  padding: 22px 24px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ink-rule);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.modal-close {
+  background: none;
+  border: 0;
+  font-size: 16px;
+  color: var(--ink-mid);
+  cursor: pointer;
+}
+
+.save-desc {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  color: var(--ink-mid);
+}
+
+.modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.modal-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--ink-rule);
+  background: rgba(255, 250, 238, 0.45);
+}
+
+.modal-card canvas {
+  width: 57px;
+  height: 57px;
+  flex: 0 0 57px;
+  image-rendering: pixelated;
+}
+
+.modal-card strong {
+  display: block;
+  font-size: 13.5px;
+  margin-bottom: 4px;
+}
+
+.modal-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-mid);
+}
+
+.modal-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.pixel-toast {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  padding: 8px 18px;
+  background: #21150f;
+  border: 1.5px solid #c99d56;
+  color: #f4e6c9;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+}
