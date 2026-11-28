@@ -1,14 +1,18 @@
 /* ==========================================================================
-   CHABIT PIXEL FX & TRANSITION ENGINE (ITERATION 11 — STRICT NATIVE-GRID PIXELS)
-   - Crisp stepped-pixel twilight stars, lantern motes, hearth sparks & pixel steam
-   - ZERO soft blur, ZERO smooth gradients — 100% unified 480x270 pixel physics
-   - Warm umber + cinnabar woodblock 19x19 pixel QR matrix
-   - Crisp Bayer 4x4 seamless pixel transition curtain
+   CHABIT PIXEL FX & INTERACTIVE PARTICLE ENGINE (ITERATION 15)
+   - Crisp 480x270 native-pixel atmospheric & interactive bursts across all 7 acts
+   - Steam bursts, incense smoke, floating Kongming sky lanterns, hearth wind gusts,
+     shooting stars, river cup ripples, and pixel-dithered Bayer 4x4 scene wipes
 ========================================================================== */
 (function () {
   const SceneState = {
-    share: { lanternBoost: 0 },
-    brew: { pouring: false, heat: 0.24, fillLevel: 0, celebrate: 0 }
+    hero: { steamBoost: 0, lanternBoost: 0 },
+    desk: { incenseBoost: 0, candleBoost: 0 },
+    apoth: { sparkleBurst: 0, sparkleX: 118, sparkleY: 132 },
+    share: { lanternBoost: 0, basinRipple: 0, lanterns: [] },
+    brew: { pouring: false, heat: 0.26, fillLevel: 0, celebrate: 0, shootingStar: 0 },
+    remix: { activeCupX: 105, activeCupY: 185, splash: 0 },
+    dawn: { steamBoost: 0, sunriseBoost: 0 }
   };
 
   function px(ctx, x, y, w, h, col) {
@@ -25,119 +29,261 @@
     phase: i * 0.9
   }));
 
+  function spawnSkyLanternWave() {
+    SceneState.share.lanternBoost = 1.0;
+    for (let i = 0; i < 12; i++) {
+      SceneState.share.lanterns.push({
+        x: 78 + ((i * 31 + Math.random() * 24) % 315),
+        y: 62 + Math.random() * 24,
+        vy: 6 + Math.random() * 7,
+        vx: (Math.random() - 0.5) * 4,
+        size: i % 3 === 0 ? 3 : 2,
+        phase: Math.random() * 6.28,
+        life: 1.0
+      });
+    }
+  }
+
   function renderHeroFx(ctx, t) {
+    const st = SceneState.hero;
+    if (st.steamBoost > 0.01) st.steamBoost *= 0.96;
+    if (st.lanternBoost > 0.01) st.lanternBoost *= 0.95;
+
     ctx.clearRect(0, 0, FX_W, FX_H);
     STARS.forEach((s, i) => {
-      if (s.y > 70 || i % 2 !== 0) return;
-      const blink = Math.sin(t * 1.6 + s.phase) > 0.25 ? 0.65 : 0.25;
-      ctx.globalAlpha = blink;
+      if (s.y > 76 || i % 2 !== 0) return;
+      ctx.globalAlpha = Math.sin(t * 1.6 + s.phase) > 0.25 ? 0.68 : 0.22;
       px(ctx, s.x, s.y, 1, 1, '#f7ebd2');
     });
-    // Crisp stepped pixel tea steam above right clay teapot
-    for (let i = 0; i < 7; i++) {
-      const p = (t * 0.28 + i / 7) % 1;
-      const sx = 366 + Math.round(Math.sin(t * 1.5 + i) * 2.5 - p * 4);
-      const sy = 194 - Math.round(p * 38);
-      ctx.globalAlpha = p < 0.7 ? 0.35 : 0.16;
-      px(ctx, sx, sy, 1, 1, '#efe0c2');
+
+    // Crisp stepped pixel tea steam above right clay teapot & celadon cups
+    const count = Math.round(8 + st.steamBoost * 16);
+    for (let i = 0; i < count; i++) {
+      const p = (t * (0.28 + st.steamBoost * 0.35) + i / count) % 1;
+      const sx = 392 + Math.round(Math.sin(t * 1.7 + i) * (2.5 + p * 4) - p * 5);
+      const sy = 212 - Math.round(p * (42 + st.steamBoost * 28));
+      ctx.globalAlpha = (p < 0.7 ? 0.42 : 0.16) * (1 + st.steamBoost * 0.7);
+      px(ctx, sx, sy, p < 0.45 ? 1 : 2, 1, '#f4e6ca');
+    }
+
+    // Golden osmanthus blossom motes drifting near lantern
+    for (let i = 0; i < 6; i++) {
+      const p = (t * 0.18 + i / 6) % 1;
+      const mx = 102 + Math.round(Math.sin(t * 1.2 + i * 2) * 18 + p * 22);
+      const my = 52 + Math.round(p * 88);
+      ctx.globalAlpha = (0.35 + st.lanternBoost * 0.5) * Math.sin(p * Math.PI);
+      px(ctx, mx, my, 1, 1, '#f4cb6a');
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function renderDeskFx(ctx, t) {
+    const st = SceneState.desk;
+    if (st.incenseBoost > 0.01) st.incenseBoost *= 0.96;
+    if (st.candleBoost > 0.01) st.candleBoost *= 0.95;
+
+    ctx.clearRect(0, 0, FX_W, FX_H);
+    // Curling pixel incense smoke rising from bronze burner at top-right (426, 32)
+    const wisps = Math.round(7 + st.incenseBoost * 14);
+    for (let i = 0; i < wisps; i++) {
+      const p = (t * (0.26 + st.incenseBoost * 0.25) + i / wisps) % 1;
+      const ix = 426 + Math.round(Math.sin(t * 2.0 + i * 1.1) * (2.5 + p * 6));
+      const iy = 36 - Math.round(p * 34);
+      ctx.globalAlpha = (1 - p) * (0.34 + st.incenseBoost * 0.48);
+      px(ctx, ix, iy, p > 0.5 ? 2 : 1, 1, '#e8dec9');
+    }
+
+    // Warm candlelight sparkles near top-left candle (42, 34)
+    if (st.candleBoost > 0.05) {
+      for (let i = 0; i < 10; i++) {
+        const ang = (i / 10) * Math.PI * 2 + t * 2;
+        const rad = 6 + (1 - st.candleBoost) * 26;
+        ctx.globalAlpha = st.candleBoost * 0.85;
+        px(ctx, 42 + Math.cos(ang) * rad, 32 + Math.sin(ang) * rad, 1, 1, '#ffe69e');
+      }
     }
     ctx.globalAlpha = 1;
   }
 
   function renderApothecaryFx(ctx, t) {
+    const st = SceneState.apoth;
+    if (st.sparkleBurst > 0.01) st.sparkleBurst *= 0.94;
+
     ctx.clearRect(0, 0, FX_W, FX_H);
-    for (let i = 0; i < 8; i++) {
-      const x = 60 + ((i * 53 + Math.floor(t * 1.6)) % 330);
-      const y = 38 + ((i * 31 + Math.round(Math.sin(t * 1.1 + i) * 3)) % 175);
-      ctx.globalAlpha = Math.sin(t * 1.8 + i) > 0 ? 0.38 : 0.14;
+    for (let i = 0; i < 10; i++) {
+      const x = 60 + ((i * 53 + Math.floor(t * 1.8)) % 340);
+      const y = 38 + ((i * 31 + Math.round(Math.sin(t * 1.1 + i) * 3)) % 185);
+      ctx.globalAlpha = Math.sin(t * 1.8 + i) > 0 ? 0.42 : 0.14;
       px(ctx, x, y, 1, 1, '#f2cf7e');
+    }
+
+    if (st.sparkleBurst > 0.04) {
+      for (let k = 0; k < 14; k++) {
+        const ang = (k / 14) * Math.PI * 2 + t * 1.6;
+        const rad = 5 + (1 - st.sparkleBurst) * 38;
+        ctx.globalAlpha = st.sparkleBurst;
+        px(ctx, st.sparkleX + Math.cos(ang) * rad, st.sparkleY + Math.sin(ang) * rad, 2, 2, k % 2 === 0 ? '#fff2be' : '#f4b94c');
+      }
     }
     ctx.globalAlpha = 1;
   }
 
   function renderShareFx(ctx, t) {
-    ctx.clearRect(0, 0, FX_W, FX_H);
-    const boost = SceneState.share.lanternBoost;
-    if (SceneState.share.lanternBoost > 0.01) SceneState.share.lanternBoost *= 0.96;
+    const st = SceneState.share;
+    if (st.lanternBoost > 0.01) st.lanternBoost *= 0.982;
+    if (st.basinRipple > 0.01) st.basinRipple *= 0.94;
 
-    if (boost > 0.03) {
-      for (let i = 0; i < 24; i++) {
-        const p = (t * 0.58 + i / 24) % 1;
-        const x = 36 + ((i * 41) % 408) + Math.round(Math.sin(t * 2.2 + i) * 6);
-        const y = 262 - Math.round(p * 235);
-        ctx.globalAlpha = (1 - p) * boost * 0.9;
-        px(ctx, x, y, 2, 2, i % 3 === 0 ? '#fff2cc' : '#f2cf7e');
+    ctx.clearRect(0, 0, FX_W, FX_H);
+
+    // Rising pixel Kongming sky lanterns out the top lattice window!
+    for (let i = st.lanterns.length - 1; i >= 0; i--) {
+      const l = st.lanterns[i];
+      l.y -= l.vy * 0.033;
+      l.x += Math.sin(t * 2.2 + l.phase) * 0.25 + l.vx * 0.03;
+      l.life -= 0.008;
+      if (l.life <= 0 || l.y < -8) {
+        st.lanterns.splice(i, 1);
+        continue;
       }
+      ctx.globalAlpha = Math.min(1, l.life * 1.4);
+      px(ctx, l.x - 1, l.y - 1, l.size + 2, l.size + 3, 'rgba(255, 168, 56, 0.35)');
+      px(ctx, l.x, l.y, l.size, l.size + 1, '#ffcf6e');
+      px(ctx, l.x + Math.floor(l.size / 2), l.y + l.size - 1, 1, 1, '#fff8da');
+    }
+
+    // Water reflection ripple inside bronze basin at top-right (398, 70)
+    if (st.basinRipple > 0.04) {
+      const r = Math.round((1 - st.basinRipple) * 24 + 4);
+      ctx.globalAlpha = st.basinRipple * 0.78;
+      ctx.strokeStyle = '#ffdf9a';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(398, 70, r, r * 0.65, 0, 0, Math.PI * 2);
+      ctx.stroke();
     }
     ctx.globalAlpha = 1;
   }
 
   function renderBrewHearthFx(ctx, t) {
     const st = SceneState.brew;
-    const targetHeat = st.pouring ? 1.0 : 0.24 + st.fillLevel * 0.52;
+    const targetHeat = st.pouring ? 1.0 : 0.26 + st.fillLevel * 0.54;
     st.heat += (targetHeat - st.heat) * 0.12;
     if (st.celebrate > 0.01) st.celebrate *= 0.965;
+    if (st.shootingStar > 0.01) st.shootingStar *= 0.94;
 
     ctx.clearRect(0, 0, FX_W, FX_H);
 
+    // Optional interactive shooting star when clicking the crescent moon!
+    if (st.shootingStar > 0.05) {
+      const sp = 1 - st.shootingStar;
+      const sx = 285 - sp * 130;
+      const sy = 36 + sp * 42;
+      ctx.globalAlpha = st.shootingStar;
+      px(ctx, sx, sy, 2, 1, '#fff8dc');
+      px(ctx, sx + 3, sy - 1, 4, 1, '#f4d68c');
+      px(ctx, sx + 8, sy - 2, 5, 1, 'rgba(244, 214, 140, 0.45)');
+    }
+
+    // Wind gust pixel streaks sweeping from painted fan (286, 250) toward stone hearth (318, 214) when fanning!
+    if (st.pouring) {
+      for (let i = 0; i < 6; i++) {
+        const p = (t * 2.8 + i / 6) % 1;
+        const gx = 278 + p * 36 + Math.sin(i * 2) * 5;
+        const gy = 250 - p * 30;
+        ctx.globalAlpha = Math.sin(p * Math.PI) * 0.65;
+        px(ctx, gx, gy, 4, 1, '#f8e6be');
+      }
+    }
+
     // Crisp pixel glowing charcoal coals inside stone hearth
     if (st.heat > 0.26) {
-      const coalOn = Math.sin(t * 8.0) > -0.3;
-      for (let i = 0; i < 10; i++) {
-        const cx = 294 + ((i * 11) % 28);
-        const cy = 222 + ((i * 7) % 8);
-        ctx.globalAlpha = coalOn ? Math.min(0.9, st.heat * 0.85) : Math.min(0.55, st.heat * 0.5);
+      const coalOn = Math.sin(t * 8.5) > -0.3;
+      for (let i = 0; i < 12; i++) {
+        const cx = 304 + ((i * 11) % 34);
+        const cy = 204 + ((i * 7) % 12);
+        ctx.globalAlpha = coalOn ? Math.min(0.95, st.heat * 0.88) : Math.min(0.55, st.heat * 0.5);
         px(ctx, cx, cy, 2, 1, i % 2 === 0 ? '#fff0b8' : '#f29e3d');
       }
     }
 
     // Crisp 1px hearth sparks drifting upward
-    const sparkN = Math.round(7 + st.heat * 22);
+    const sparkN = Math.round(8 + st.heat * 26);
     for (let i = 0; i < sparkN; i++) {
-      const p = (t * (0.34 + st.heat * 0.64) + i / sparkN) % 1;
-      const ex = 292 + ((i * 17) % 34) + Math.round(Math.sin(t * 3.0 + i) * 4);
-      const ey = 224 - Math.round(p * (46 + st.heat * 70));
-      ctx.globalAlpha = p < 0.72 ? 0.85 : 0.35;
-      px(ctx, ex, ey, 1, 1, p < 0.36 ? '#fff2c4' : p < 0.68 ? '#f2cf7e' : '#d95d46');
+      const p = (t * (0.34 + st.heat * 0.72) + i / sparkN) % 1;
+      const ex = 304 + ((i * 17) % 38) + Math.round(Math.sin(t * 3.0 + i) * 5);
+      const ey = 206 - Math.round(p * (48 + st.heat * 78));
+      ctx.globalAlpha = p < 0.72 ? 0.88 : 0.35;
+      px(ctx, ex, ey, 1, 1, p < 0.36 ? '#fff2c4' : p < 0.68 ? '#f2cf7e' : '#e45c38');
     }
 
-    // Crisp stepped pixel steam wisps (1x1 & 2x1 discrete blocks, zero soft blur!)
-    const steamN = Math.round(6 + st.heat * 14);
+    // Crisp stepped pixel kettle steam wisps
+    const steamN = Math.round(7 + st.heat * 18);
     for (let i = 0; i < steamN; i++) {
-      const p = (t * (0.3 + st.heat * 0.45) + i / steamN) % 1;
-      const sx = 289 + Math.round(Math.sin(t * 2.0 + i * 1.2) * (2.5 + p * 6) - p * 5);
-      const sy = 192 - Math.round(p * (44 + st.heat * 50));
-      ctx.globalAlpha = p < 0.55 ? 0.42 : 0.2;
-      px(ctx, sx, sy, p < 0.4 ? 1 : 2, 1, '#efe4cc');
+      const p = (t * (0.32 + st.heat * 0.52) + i / steamN) % 1;
+      const sx = 310 + Math.round(Math.sin(t * 2.2 + i * 1.2) * (3 + p * 7) - p * 6);
+      const sy = 166 - Math.round(p * (46 + st.heat * 56));
+      ctx.globalAlpha = p < 0.55 ? 0.48 : 0.22;
+      px(ctx, sx, sy, p < 0.4 ? 1 : 2, 1, '#f4ebd6');
     }
 
     if (st.celebrate > 0.04) {
-      for (let k = 0; k < 14; k++) {
-        const ang = (k / 14) * Math.PI * 2 + t * 0.7;
-        const rad = 22 + (1 - st.celebrate) * 48;
+      for (let k = 0; k < 16; k++) {
+        const ang = (k / 16) * Math.PI * 2 + t * 0.9;
+        const rad = 18 + (1 - st.celebrate) * 54;
         ctx.globalAlpha = st.celebrate;
-        px(ctx, 308 + Math.cos(ang) * rad, 188 + Math.sin(ang) * rad * 0.65, 2, 2, k % 2 === 0 ? '#f2cf7e' : '#fff2cc');
+        px(ctx, 326 + Math.cos(ang) * rad, 174 + Math.sin(ang) * rad * 0.65, 2, 2, k % 2 === 0 ? '#f6d680' : '#fff5d6');
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function renderRemixFx(ctx, t) {
+    const st = SceneState.remix;
+    if (st.splash > 0.01) st.splash *= 0.94;
+    ctx.clearRect(0, 0, FX_W, FX_H);
+
+    // Gentle sunlit jade ripples drifting around the selected floating teacup!
+    const pulse = (t * 0.75) % 1;
+    ctx.strokeStyle = '#fff3cf';
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = (1 - pulse) * 0.62;
+    ctx.beginPath();
+    ctx.ellipse(st.activeCupX, st.activeCupY, 6 + pulse * 14, 3 + pulse * 6, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (st.splash > 0.05) {
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2 + t * 1.4;
+        const rad = 6 + (1 - st.splash) * 26;
+        ctx.globalAlpha = st.splash;
+        px(ctx, st.activeCupX + Math.cos(ang) * rad, st.activeCupY + Math.sin(ang) * rad * 0.55, 2, 2, i % 2 === 0 ? '#fff2be' : '#96d9c2');
       }
     }
     ctx.globalAlpha = 1;
   }
 
   function renderMoonWindowFx(ctx, t) {
+    const st = SceneState.dawn;
+    if (st.steamBoost > 0.01) st.steamBoost *= 0.96;
+    if (st.sunriseBoost > 0.01) st.sunriseBoost *= 0.97;
+
     ctx.clearRect(0, 0, FX_W, FX_H);
-    // Delicate 1x1 sunlit dust motes drifting cleanly inside morning sunbeams
-    for (let i = 0; i < 10; i++) {
-      const p = (t * 0.09 + i / 10) % 1;
-      const mx = 176 + ((i * 29 + Math.floor(t * 2.5)) % 210);
-      const my = 74 + ((i * 19) % 118) + Math.round(Math.sin(t * 1.1 + i) * 2);
-      ctx.globalAlpha = Math.sin(p * Math.PI) > 0.3 ? 0.36 : 0.14;
+    // Delicate 1x1 sunlit golden dust motes drifting inside morning sunbeams
+    for (let i = 0; i < 14; i++) {
+      const p = (t * 0.09 + i / 14) % 1;
+      const mx = 148 + ((i * 29 + Math.floor(t * 2.5)) % 210);
+      const my = 72 + ((i * 19) % 136) + Math.round(Math.sin(t * 1.1 + i) * 2);
+      ctx.globalAlpha = Math.sin(p * Math.PI) > 0.3 ? 0.44 : 0.16;
       px(ctx, mx, my, 1, 1, '#fff3d4');
     }
-    // Crisp 1px pixel steam wisps over sunlit celadon teacup
-    for (let i = 0; i < 6; i++) {
-      const p = (t * 0.25 + i / 6) % 1;
-      const sx = 364 + Math.round(Math.sin(t * 1.5 + i) * 2 - p * 2);
-      const sy = 222 - Math.round(p * 28);
-      ctx.globalAlpha = p < 0.65 ? 0.34 : 0.16;
+
+    // Crisp 1px pixel steam wisps over sunlit celadon teacup on tray (322, 206)
+    const count = Math.round(7 + st.steamBoost * 16);
+    for (let i = 0; i < count; i++) {
+      const p = (t * (0.26 + st.steamBoost * 0.32) + i / count) % 1;
+      const sx = 322 + Math.round(Math.sin(t * 1.6 + i) * 2.5 - p * 3);
+      const sy = 208 - Math.round(p * (34 + st.steamBoost * 24));
+      ctx.globalAlpha = (p < 0.65 ? 0.38 : 0.16) * (1 + st.steamBoost * 0.65);
       px(ctx, sx, sy, 1, 1, '#fff6e2');
     }
     ctx.globalAlpha = 1;
@@ -280,10 +426,11 @@
   function initScenes() {
     const bindings = [
       { id: 'canvas-fx-00', stage: 0, fn: renderHeroFx },
-      { id: 'canvas-fx-01', stage: 1, fn: renderApothecaryFx },
+      { id: 'canvas-fx-01', stage: 1, fn: renderDeskFx },
       { id: 'canvas-fx-02', stage: 2, fn: renderApothecaryFx },
       { id: 'canvas-fx-03', stage: 3, fn: renderShareFx },
       { id: 'canvas-brew-hearth', stage: 4, fn: renderBrewHearthFx },
+      { id: 'canvas-fx-05', stage: 5, fn: renderRemixFx },
       { id: 'canvas-fx-06', stage: 6, fn: renderMoonWindowFx }
     ];
 
@@ -313,6 +460,7 @@
     init: initScenes,
     setActiveStage,
     playPixelTransition,
-    drawPixelQR
+    drawPixelQR,
+    spawnSkyLanternWave
   };
 })();

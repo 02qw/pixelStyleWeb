@@ -1,11 +1,10 @@
 /* ==========================================================================
-   CHABIT HD-2D WEBGL GLSL SHADER & 3D DEPTH ENGINE (ITERATION 14)
-   - Real-time WebGL fragment shaders per stage (volumetric dawn god-rays,
-     interactive hearth firelight & ember bloom, twinkling valley fireflies,
-     candlelight flicker, sky-lantern bokeh, and flowing jade-stream shimmer)
-   - preserveDrawingBuffer: true + initial static render frame for crisp screenshots
-   - Smooth 3D perspective tilt & mouse depth parallax across open codex,
-     holographic gold-leaf tea slip, hanging scrolls, and scenic rooms
+   CHABIT HD-2D WEBGL GLSL SHADER & 3D DEPTH ENGINE (ITERATION 15)
+   - Interactive golden-cinnabar touch light ripples (uRipplePos, uRippleAge)
+   - Stage-aware real-time GLSL volumetric lantern auras, top-left flat-lay
+     candlelight flicker, interactive hearth firelight bloom + heat shimmer,
+     jade-stream caustics & active cup glow, and 35° dawn morning god-rays!
+   - Smooth 3D tilt & cursor-tracking gold-leaf specular sheen
 ========================================================================== */
 (function () {
   const VERT_SRC = `
@@ -26,6 +25,11 @@
     uniform float uStage;
     uniform float uHeat;
     uniform float uLanternBoost;
+    uniform float uCandleBoost;
+    uniform float uSunriseBoost;
+    uniform vec2 uRipplePos;
+    uniform float uRippleAge;
+    uniform vec2 uActiveCup;
 
     float hash(vec2 p) {
       return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -42,7 +46,6 @@
       );
     }
 
-    // Crisp pixel-snapped glowing firefly / mote field
     vec3 pixelMotes(vec2 uv, float count, float speed, vec3 colA, vec3 colB, float minY, float maxY) {
       vec2 grid = vec2(320.0, 180.0);
       vec2 pUv = floor(uv * grid) / grid;
@@ -67,142 +70,132 @@
 
     void main() {
       vec2 uv = vUv;
-      vec2 aspectUv = vec2(uv.x * 1.777, uv.y);
       vec3 col = vec3(0.0);
-      float alpha = 0.0;
 
       // -------------------------------------------------------------
-      // STAGE 00: Twilight Pavilion — Volumetric Lantern Aura & Valley Fireflies
+      // STAGE 00: Twilight Pavilion — Lantern Aura & Valley Fireflies
       // -------------------------------------------------------------
       if (uStage < 0.5) {
         float flicker = 0.92 + 0.08 * sin(uTime * 3.7) * cos(uTime * 2.1);
-        // Left hanging lantern volumetric golden bloom
-        vec2 lanPos = vec2(0.20, 0.58) + (uMouse - 0.5) * 0.012;
+        vec2 lanPos = vec2(0.22, 0.76) + (uMouse - 0.5) * 0.012;
         float dLan = length((uv - lanPos) * vec2(1.777, 1.0));
-        float lanGlow = exp(-dLan * 3.6) * 0.28 * flicker;
-        col += vec3(1.0, 0.68, 0.28) * lanGlow;
+        col += vec3(1.0, 0.70, 0.28) * exp(-dLan * 3.4) * (0.26 + uLanternBoost * 0.22) * flicker;
 
-        // Warm rim glow rising subtly from valley village & steaming teacups
-        float dTea = length((uv - vec2(0.75, 0.26)) * vec2(1.777, 1.0));
-        col += vec3(1.0, 0.78, 0.42) * exp(-dTea * 5.2) * 0.14;
+        float dTea = length((uv - vec2(0.82, 0.16)) * vec2(1.777, 1.0));
+        col += vec3(1.0, 0.80, 0.44) * exp(-dTea * 5.0) * 0.14;
 
-        // Drifting golden valley fireflies
-        col += pixelMotes(uv, 16.0, 0.85, vec3(1.0, 0.84, 0.44), vec3(0.96, 0.62, 0.28), 0.16, 0.72) * 0.75;
-        alpha = clamp(length(col) * 0.95, 0.0, 0.82);
+        col += pixelMotes(uv, 16.0, 0.82, vec3(1.0, 0.84, 0.44), vec3(0.96, 0.62, 0.28), 0.16, 0.72) * 0.72;
       }
 
       // -------------------------------------------------------------
-      // STAGE 01: Alchemist Desk — Warm Flickering Top-Left Candlelight Specular
+      // STAGE 01: Top-Down Candlelit Desk — Warm Flickering Brass Candle
       // -------------------------------------------------------------
       else if (uStage < 1.5) {
         float flick = 0.9 + 0.1 * sin(uTime * 5.2 + noise(vec2(uTime * 2.0, 1.0)) * 2.0);
-        vec2 cPos = vec2(0.08, 0.86) + (uMouse - 0.5) * 0.03;
+        vec2 cPos = vec2(0.09, 0.88) + (uMouse - 0.5) * 0.015;
         float d = length((uv - cPos) * vec2(1.777, 1.0));
-        float glow = exp(-d * 2.1) * 0.22 * flick;
-        col += vec3(1.0, 0.72, 0.34) * glow;
-        // Subtle mouse-tracking golden reading-lamp sheen across open codex
+        col += vec3(1.0, 0.74, 0.34) * exp(-d * 2.2) * (0.24 + uCandleBoost * 0.24) * flick;
         float dm = length((uv - uMouse) * vec2(1.777, 1.0));
-        col += vec3(1.0, 0.86, 0.58) * exp(-dm * 4.5) * 0.07;
-        col += pixelMotes(uv, 8.0, 0.45, vec3(1.0, 0.85, 0.52), vec3(0.92, 0.68, 0.34), 0.1, 0.9) * 0.32;
-        alpha = clamp(length(col) * 0.85, 0.0, 0.65);
+        col += vec3(1.0, 0.88, 0.62) * exp(-dm * 4.8) * 0.06;
+        col += pixelMotes(uv, 7.0, 0.42, vec3(1.0, 0.85, 0.52), vec3(0.92, 0.68, 0.34), 0.1, 0.9) * 0.28;
       }
 
       // -------------------------------------------------------------
-      // STAGE 02: Tea Apothecary — Three-Lantern Volumetric Cones & Gold Motes
+      // STAGE 02: Tea Apothecary — Lantern Cones & Honey Jar Shimmer
       // -------------------------------------------------------------
       else if (uStage < 2.5) {
         float flick = 0.93 + 0.07 * sin(uTime * 4.3);
-        vec2 l1 = vec2(0.45, 0.66);
-        vec2 l2 = vec2(0.55, 0.72);
-        float g1 = exp(-length((uv - l1) * vec2(1.777, 1.0)) * 3.4);
-        float g2 = exp(-length((uv - l2) * vec2(1.777, 1.0)) * 3.6);
+        float g1 = exp(-length((uv - vec2(0.34, 0.85)) * vec2(1.777, 1.0)) * 3.4);
+        float g2 = exp(-length((uv - vec2(0.70, 0.72)) * vec2(1.777, 1.0)) * 3.8);
         col += vec3(1.0, 0.74, 0.32) * (g1 + g2) * 0.20 * flick;
-        // Soft vertical volumetric lantern shafts
-        float ray = exp(-abs(uv.x - 0.49 + (uv.y - 0.65) * 0.12) * 9.0) * smoothstep(0.08, 0.72, uv.y) * 0.11;
-        col += vec3(1.0, 0.78, 0.40) * ray;
-        col += pixelMotes(uv, 14.0, 0.55, vec3(1.0, 0.86, 0.48), vec3(0.95, 0.65, 0.26), 0.12, 0.85) * 0.62;
-        alpha = clamp(length(col) * 0.9, 0.0, 0.75);
+        // Glowing osmanthus honey jar warmth behind calico cat
+        float gJar = exp(-length((uv - vec2(0.24, 0.50)) * vec2(1.777, 1.0)) * 5.8);
+        col += vec3(1.0, 0.76, 0.28) * gJar * 0.18;
+        col += pixelMotes(uv, 13.0, 0.52, vec3(1.0, 0.86, 0.48), vec3(0.95, 0.65, 0.26), 0.12, 0.85) * 0.56;
       }
 
       // -------------------------------------------------------------
-      // STAGE 03: Sky-Lantern Night Window — Rising Golden Lantern Bokeh & Foil Dust
+      // STAGE 03: Top-Down Lacquer Writing Desk — Lantern Glow & Sky Lantern Bokeh
       // -------------------------------------------------------------
       else if (uStage < 3.5) {
-        float edgeMask = smoothstep(0.18, 0.34, abs(uv.x - 0.5));
-        float boost = 1.0 + uLanternBoost * 1.4;
-        col += pixelMotes(uv, 18.0, 0.72 * boost, vec3(1.0, 0.78, 0.36), vec3(1.0, 0.56, 0.24), 0.05, 0.95) * (0.45 + 0.55 * edgeMask) * boost;
-        // Subtle warm lantern bloom from left & right edges
-        float sideGlow = exp(-length((uv - vec2(0.12, 0.42)) * vec2(1.777, 1.0)) * 3.0) * 0.18;
-        col += vec3(1.0, 0.66, 0.28) * sideGlow;
-        alpha = clamp(length(col) * 0.9, 0.0, 0.78);
+        float flick = 0.93 + 0.07 * sin(uTime * 4.4);
+        float boost = 1.0 + uLanternBoost * 1.45;
+        // Top-left glowing paper desk lantern
+        float dLan = length((uv - vec2(0.06, 0.78)) * vec2(1.777, 1.0));
+        col += vec3(1.0, 0.70, 0.28) * exp(-dLan * 2.5) * 0.26 * flick;
+        // Top-right bronze basin lantern reflection shimmer
+        float dBasin = length((uv - vec2(0.83, 0.74)) * vec2(1.777, 1.0));
+        col += vec3(1.0, 0.76, 0.36) * exp(-dBasin * 6.5) * (0.14 + uLanternBoost * 0.22);
+        // Rising golden motes along top window & desk margins
+        float topEdge = smoothstep(0.68, 0.88, uv.y) + smoothstep(0.22, 0.38, abs(uv.x - 0.46)) * 0.45;
+        col += pixelMotes(uv, 16.0, 0.72 * boost, vec3(1.0, 0.80, 0.38), vec3(1.0, 0.56, 0.24), 0.08, 0.98) * clamp(topEdge, 0.25, 1.0) * boost;
       }
 
       // -------------------------------------------------------------
-      // STAGE 04: Moonlit Rooftop Hearth — Interactive Firelight Bloom & Ember Sparks!
+      // STAGE 04: Moonlit Rooftop Hearth — Interactive Firelight & Heat Bloom!
       // -------------------------------------------------------------
       else if (uStage < 4.5) {
         float h = clamp(uHeat, 0.25, 1.0);
-        float pulse = 0.88 + 0.12 * sin(uTime * (6.5 + h * 7.0));
-        // Vivid dynamic hearth charcoal glow radiating across cat, fan, kettle & deck!
+        float pulse = 0.88 + 0.12 * sin(uTime * (6.5 + h * 7.5));
         vec2 hearthPos = vec2(0.68, 0.24);
         float dFire = length((uv - hearthPos) * vec2(1.777, 1.0));
-        float fireHalo = exp(-dFire * (3.6 - h * 1.1)) * (0.20 + h * 0.36) * pulse;
-        col += mix(vec3(1.0, 0.46, 0.14), vec3(1.0, 0.78, 0.30), exp(-dFire * 6.0)) * fireHalo;
+        float fireHalo = exp(-dFire * (3.6 - h * 1.25)) * (0.20 + h * 0.42) * pulse;
+        col += mix(vec3(1.0, 0.44, 0.12), vec3(1.0, 0.80, 0.32), exp(-dFire * 5.8)) * fireHalo;
 
-        // Right paper lantern warm breathing aura
-        float dLan = length((uv - vec2(0.84, 0.69)) * vec2(1.777, 1.0));
-        col += vec3(1.0, 0.68, 0.26) * exp(-dLan * 4.4) * 0.24;
+        float dLan = length((uv - vec2(0.84, 0.70)) * vec2(1.777, 1.0));
+        col += vec3(1.0, 0.68, 0.26) * exp(-dLan * 4.4) * 0.22;
 
-        // Luminous crescent moon ethereal sky mist
         float dMoon = length((uv - vec2(0.65, 0.86)) * vec2(1.777, 1.0));
-        col += vec3(0.84, 0.88, 1.0) * exp(-dMoon * 5.0) * 0.16;
+        col += vec3(0.86, 0.90, 1.0) * exp(-dMoon * 5.2) * 0.16;
 
-        // Rising golden-orange hearth embers driven by uHeat
-        vec2 emberUv = uv;
         float emberZone = smoothstep(0.45, 0.60, uv.x) * smoothstep(0.88, 0.74, uv.x);
-        col += pixelMotes(emberUv, 14.0, 1.1 + h * 1.6, vec3(1.0, 0.88, 0.46), vec3(1.0, 0.45, 0.16), 0.18, 0.68) * emberZone * (0.55 + h * 0.75);
-        alpha = clamp(length(col) * 0.92, 0.0, 0.82);
+        col += pixelMotes(uv, 15.0, 1.0 + h * 1.8, vec3(1.0, 0.88, 0.46), vec3(1.0, 0.45, 0.16), 0.18, 0.68) * emberZone * (0.55 + h * 0.82);
       }
 
       // -------------------------------------------------------------
-      // STAGE 05: Song 青绿山水 Handscroll — Shimmering Jade Water Caustics & Drifting Mist
+      // STAGE 05: Full-Bleed Pixel Song 青绿山水 — Jade Caustics & Active Cup Glow
       // -------------------------------------------------------------
       else if (uStage < 5.5) {
-        // Gentle translucent silk mist bands drifting across the center handscroll
-        float inScroll = smoothstep(0.08, 0.14, uv.x) * smoothstep(0.76, 0.70, uv.x) * smoothstep(0.10, 0.18, uv.y) * smoothstep(0.90, 0.82, uv.y);
-        float mist = noise(vec2(uv.x * 5.0 - uTime * 0.12, uv.y * 7.5)) * smoothstep(0.24, 0.56, uv.y) * smoothstep(0.72, 0.48, uv.y);
-        col += vec3(0.98, 0.95, 0.86) * mist * 0.14 * inScroll;
-        // Sparkling sunlit water glints along the winding river zone
-        float glint = pow(noise(vec2(uv.x * 28.0 - uTime * 0.75, uv.y * 20.0)), 6.0) * smoothstep(0.20, 0.36, uv.y) * smoothstep(0.56, 0.42, uv.y);
-        col += vec3(0.82, 0.96, 0.90) * glint * 0.55 * inScroll;
-        alpha = clamp(length(col) * 0.9, 0.0, 0.55);
+        float mist = noise(vec2(uv.x * 4.8 - uTime * 0.10, uv.y * 6.5)) * smoothstep(0.28, 0.58, uv.y) * smoothstep(0.80, 0.50, uv.y);
+        col += vec3(0.98, 0.95, 0.86) * mist * 0.12;
+        // Sparkling sunlit water glints along the lower winding river
+        float riverBand = smoothstep(0.02, 0.18, uv.y) * smoothstep(0.46, 0.24, uv.y);
+        float glint = pow(noise(vec2(uv.x * 26.0 - uTime * 0.7, uv.y * 18.0)), 5.8) * riverBand;
+        col += vec3(0.84, 0.98, 0.92) * glint * 0.52;
+        // Warm luminous halo around the currently selected floating cup!
+        float dCup = length((uv - uActiveCup) * vec2(1.777, 1.0));
+        float cupPulse = 0.82 + 0.18 * sin(uTime * 3.2);
+        col += vec3(1.0, 0.86, 0.48) * exp(-dCup * 11.0) * 0.24 * cupPulse;
       }
 
       // -------------------------------------------------------------
-      // STAGE 06: Dawn Moon Window — VOLUMETRIC DIAGONAL MORNING GOD-RAYS!
+      // STAGE 06: Dawn Moon Window — Volumetric 35° Morning God-Rays & Sunrise Bloom!
       // -------------------------------------------------------------
       else {
-        // 35-degree diagonal volumetric light shafts streaming from circular Moon Window (right) down-left!
-        // Perpendicular shaft axis matching the pixel-art window beams
-        float axis = (uv.y - 0.15) - (uv.x - 0.15) * 0.86;
+        float axis = (uv.y - 0.18) - (uv.x - 0.18) * 0.82;
         float sway = sin(uTime * 0.55) * 0.012;
-        float ray1 = exp(-pow((axis - 0.08 + sway) * 7.2, 2.0));
-        float ray2 = exp(-pow((axis + 0.16 - sway) * 8.6, 2.0)) * 0.82;
-        float ray3 = exp(-pow((axis - 0.32 + sway * 0.6) * 9.5, 2.0)) * 0.55;
-        float rayMask = smoothstep(0.04, 0.66, uv.x) * smoothstep(0.96, 0.62, uv.x) * smoothstep(0.05, 0.38, uv.y);
-        // Stronger warm dawn light inside the sunlit corridor crossing the scroll & table
-        float rays = (ray1 + ray2 + ray3) * rayMask * 0.24;
-        col += vec3(1.0, 0.84, 0.50) * rays;
+        float ray1 = exp(-pow((axis - 0.06 + sway) * 7.2, 2.0));
+        float ray2 = exp(-pow((axis + 0.18 - sway) * 8.4, 2.0)) * 0.8;
+        float rayMask = smoothstep(0.06, 0.68, uv.x) * smoothstep(0.96, 0.62, uv.x) * smoothstep(0.04, 0.36, uv.y);
+        float rays = (ray1 + ray2) * rayMask * (0.20 + uSunriseBoost * 0.24);
+        col += vec3(1.0, 0.84, 0.48) * rays;
 
-        // Rising sun warm golden halo inside the Moon Window
-        float dSun = length((uv - vec2(0.77, 0.53)) * vec2(1.777, 1.0));
-        col += vec3(1.0, 0.88, 0.56) * exp(-dSun * 3.8) * 0.24;
+        float dSun = length((uv - vec2(0.74, 0.68)) * vec2(1.777, 1.0));
+        col += vec3(1.0, 0.90, 0.58) * exp(-dSun * 3.6) * (0.22 + uSunriseBoost * 0.30);
 
-        // Floating sunlit golden dust motes dancing inside the morning beams
-        col += pixelMotes(uv, 16.0, 0.42, vec3(1.0, 0.94, 0.72), vec3(1.0, 0.80, 0.46), 0.14, 0.84) * (0.35 + 0.85 * (ray1 + ray2));
-        alpha = clamp(length(col) * 0.92, 0.0, 0.78);
+        col += pixelMotes(uv, 16.0, 0.40, vec3(1.0, 0.94, 0.72), vec3(1.0, 0.80, 0.46), 0.12, 0.84) * (0.35 + 0.85 * (ray1 + ray2));
       }
 
+      // Interactive Click / Pet / Stamp Golden Ripple Ring!
+      if (uRippleAge >= 0.0 && uRippleAge < 1.0) {
+        float rd = length((uv - uRipplePos) * vec2(1.777, 1.0));
+        float radius = uRippleAge * 0.24;
+        float ring = exp(-pow((rd - radius) * 42.0, 2.0)) * (1.0 - uRippleAge);
+        float core = exp(-rd * 16.0) * (1.0 - uRippleAge) * 0.45;
+        col += vec3(1.0, 0.82, 0.42) * (ring * 0.58 + core);
+      }
+
+      float alpha = clamp(length(col) * 0.92, 0.0, 0.82);
       gl_FragColor = vec4(col, alpha);
     }
   `;
@@ -215,6 +208,8 @@
   let mouseTarget = { x: 0.5, y: 0.5 };
   let mouseSmooth = { x: 0.5, y: 0.5 };
   let startTime = performance.now();
+  let ripple = { x: 0.5, y: 0.5, start: -9999 };
+  let activeCupUv = { x: 0.22, y: 0.31 };
 
   function compile(type, src) {
     const sh = gl.createShader(type);
@@ -253,23 +248,25 @@
     }
 
     if (activeStage === 0) {
-      glow(0.21, 0.25, 0.34, 'rgba(255, 186, 78, 0.28)', 'rgba(255, 146, 48, 0.08)');
+      glow(0.22, 0.24, 0.34, 'rgba(255, 186, 78, 0.26)', 'rgba(255, 146, 48, 0.07)');
       glow(0.82, 0.84, 0.22, 'rgba(255, 206, 118, 0.16)', 'rgba(255, 170, 72, 0.04)');
     } else if (activeStage === 1) {
-      glow(0.24, 0.08, 0.42, 'rgba(255, 198, 96, 0.24)', 'rgba(255, 152, 54, 0.07)');
+      glow(0.09, 0.12, 0.42, 'rgba(255, 198, 96, 0.24)', 'rgba(255, 152, 54, 0.07)');
     } else if (activeStage === 2) {
-      glow(0.34, 0.14, 0.32, 'rgba(255, 190, 82, 0.24)', 'rgba(255, 148, 48, 0.07)');
+      glow(0.34, 0.15, 0.32, 'rgba(255, 190, 82, 0.24)', 'rgba(255, 148, 48, 0.07)');
       glow(0.70, 0.28, 0.26, 'rgba(255, 184, 78, 0.2)', 'rgba(255, 142, 46, 0.05)');
     } else if (activeStage === 3) {
-      glow(0.19, 0.56, 0.34, 'rgba(255, 178, 74, 0.26)', 'rgba(255, 134, 42, 0.07)');
+      glow(0.06, 0.22, 0.38, 'rgba(255, 178, 74, 0.26)', 'rgba(255, 134, 42, 0.07)');
+      glow(0.83, 0.26, 0.18, 'rgba(255, 196, 98, 0.18)', 'rgba(255, 152, 56, 0.04)');
     } else if (activeStage === 4) {
-      const p = 0.22 + heat * 0.34;
-      glow(0.68, 0.75, 0.34 + heat * 0.1, `rgba(255, 142, 42, ${p.toFixed(2)})`, 'rgba(255, 92, 24, 0.08)');
-      glow(0.84, 0.31, 0.24, 'rgba(255, 186, 78, 0.22)', 'rgba(255, 142, 44, 0.06)');
+      const p = 0.22 + heat * 0.38;
+      glow(0.68, 0.76, 0.34 + heat * 0.12, `rgba(255, 142, 42, ${p.toFixed(2)})`, 'rgba(255, 92, 24, 0.08)');
+      glow(0.84, 0.30, 0.24, 'rgba(255, 186, 78, 0.22)', 'rgba(255, 142, 44, 0.06)');
+    } else if (activeStage === 5) {
+      glow(activeCupUv.x, 1.0 - activeCupUv.y, 0.14, 'rgba(255, 224, 132, 0.22)', 'rgba(148, 220, 194, 0.06)');
     } else if (activeStage === 6) {
-      // Softly feathered volumetric 35-degree diagonal dawn god-rays (ZERO hard rect edges!)
       ctx2d.save();
-      ctx2d.translate(w * 0.72, h * 0.49);
+      ctx2d.translate(w * 0.70, h * 0.44);
       ctx2d.rotate(-0.56);
       const drawSoftBeam = (cy, thickness, peakAlpha) => {
         const g = ctx2d.createLinearGradient(0, cy - thickness * 0.5, 0, cy + thickness * 0.5);
@@ -279,14 +276,25 @@
         ctx2d.fillStyle = g;
         ctx2d.fillRect(-w * 0.72, cy - thickness * 0.5, w * 0.92, thickness);
       };
-      drawSoftBeam(-h * 0.14, h * 0.22, 0.14);
-      drawSoftBeam(h * 0.12, h * 0.26, 0.18);
+      drawSoftBeam(-h * 0.12, h * 0.20, 0.13);
+      drawSoftBeam(h * 0.12, h * 0.24, 0.16);
       ctx2d.restore();
-      glow(0.77, 0.48, 0.36, 'rgba(255, 226, 144, 0.22)', 'rgba(255, 198, 102, 0.05)');
+      glow(0.74, 0.32, 0.36, 'rgba(255, 226, 144, 0.22)', 'rgba(255, 198, 102, 0.05)');
     }
 
-    // Crisp golden drifting motes across active scene
-    ctx2d.fillStyle = 'rgba(255, 234, 166, 0.78)';
+    // Ripple in 2D fallback
+    const age = (now - ripple.start) / 720;
+    if (age >= 0 && age < 1) {
+      const rx = ripple.x * w;
+      const ry = (1 - ripple.y) * h;
+      ctx2d.strokeStyle = `rgba(255, 218, 128, ${((1 - age) * 0.65).toFixed(2)})`;
+      ctx2d.lineWidth = 2;
+      ctx2d.beginPath();
+      ctx2d.arc(rx, ry, age * Math.min(w, h) * 0.2, 0, Math.PI * 2);
+      ctx2d.stroke();
+    }
+
+    ctx2d.fillStyle = 'rgba(255, 234, 166, 0.74)';
     for (let i = 0; i < 14; i++) {
       const mx = ((i * 89 + t * 14 * (i % 2 ? 1 : -1)) % w + w) % w;
       const my = ((i * 53 + Math.sin(t + i) * 14) % (h * 0.76) + h * 0.12);
@@ -334,11 +342,16 @@
       uMouse: gl.getUniformLocation(prog, 'uMouse'),
       uStage: gl.getUniformLocation(prog, 'uStage'),
       uHeat: gl.getUniformLocation(prog, 'uHeat'),
-      uLanternBoost: gl.getUniformLocation(prog, 'uLanternBoost')
+      uLanternBoost: gl.getUniformLocation(prog, 'uLanternBoost'),
+      uCandleBoost: gl.getUniformLocation(prog, 'uCandleBoost'),
+      uSunriseBoost: gl.getUniformLocation(prog, 'uSunriseBoost'),
+      uRipplePos: gl.getUniformLocation(prog, 'uRipplePos'),
+      uRippleAge: gl.getUniformLocation(prog, 'uRippleAge'),
+      uActiveCup: gl.getUniformLocation(prog, 'uActiveCup')
     };
 
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE); // Crisp additive volumetric light blending!
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
 
     resize();
     window.addEventListener('resize', resize);
@@ -365,10 +378,13 @@
     mouseSmooth.x += (mouseTarget.x - mouseSmooth.x) * 0.08;
     mouseSmooth.y += (mouseTarget.y - mouseSmooth.y) * 0.08;
 
-    const t = (now - startTime) * 0.001 + 2.4; // Offset t so initial screenshot frame is richly animated!
+    const t = (now - startTime) * 0.001 + 2.4;
     const sceneSt = window.ChabitScenes ? window.ChabitScenes.state : null;
     const heat = sceneSt ? sceneSt.brew.heat : 0.35;
-    const lanBoost = sceneSt ? sceneSt.share.lanternBoost : 0.0;
+    const lanBoost = sceneSt ? Math.max(sceneSt.share.lanternBoost, sceneSt.hero.lanternBoost) : 0.0;
+    const candleBoost = sceneSt ? sceneSt.desk.candleBoost : 0.0;
+    const sunriseBoost = sceneSt ? sceneSt.dawn.sunriseBoost : 0.0;
+    const rippleAge = (now - ripple.start) / 720;
 
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -379,6 +395,11 @@
     gl.uniform1f(locs.uStage, activeStage);
     gl.uniform1f(locs.uHeat, heat);
     gl.uniform1f(locs.uLanternBoost, lanBoost);
+    gl.uniform1f(locs.uCandleBoost, candleBoost);
+    gl.uniform1f(locs.uSunriseBoost, sunriseBoost);
+    gl.uniform2f(locs.uRipplePos, ripple.x, ripple.y);
+    gl.uniform1f(locs.uRippleAge, rippleAge >= 0 && rippleAge < 1.0 ? rippleAge : -1.0);
+    gl.uniform2f(locs.uActiveCup, activeCupUv.x, activeCupUv.y);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
@@ -387,12 +408,8 @@
     requestAnimationFrame(loop);
   }
 
-  // ========================================================================
-  // 3D INTERACTIVE PERSPECTIVE DEPTH & FOIL TILT ENGINE
-  // ========================================================================
   function init3DParallax() {
     const root = document.documentElement;
-    // Set appealing default slight 3D heroic angle for static screenshots & initial load
     root.style.setProperty('--tilt-x', '0');
     root.style.setProperty('--tilt-y', '0');
     root.style.setProperty('--foil-x', '32%');
@@ -404,7 +421,7 @@
       mouseTarget.x = nx;
       mouseTarget.y = ny;
 
-      const dx = (nx - 0.5) * 2; // -1..1
+      const dx = (nx - 0.5) * 2;
       const dy = (ny - 0.5) * 2;
       root.style.setProperty('--tilt-x', dx.toFixed(3));
       root.style.setProperty('--tilt-y', dy.toFixed(3));
@@ -421,6 +438,15 @@
     setStage(idx) {
       activeStage = idx;
       renderFrame(performance.now());
+    },
+    triggerRipple(nx, ny) {
+      ripple.x = Math.max(0, Math.min(1, nx));
+      ripple.y = Math.max(0, Math.min(1, 1.0 - ny));
+      ripple.start = performance.now();
+    },
+    setActiveCup(nx, ny) {
+      activeCupUv.x = Math.max(0, Math.min(1, nx));
+      activeCupUv.y = Math.max(0, Math.min(1, 1.0 - ny));
     }
   };
 })();
